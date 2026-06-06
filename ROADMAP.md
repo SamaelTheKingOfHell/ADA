@@ -31,10 +31,13 @@ is validated on **decoded output** before the next phase begins.
 - [x] **Ran routing — gate PASSED** (val_route_acc 1.000 on aligned shared tokens)
 - [x] Synthesis-as-assembly head (`ada/orchestrator/pm.py`)
 - [x] Memory-controller GRPO trainer (`scripts/train_pm_grpo.py`)
-- [ ] **Synthesis warm-start (KEYSTONE, not yet built)**: train PM.synthesize +
-      TM1.decode so soft-prompts steer frozen M1 to the target answer (prefix-tuning
-      style, backprop through frozen M1). GRPO only tunes the controller, so this
-      supervised step is required first or end-to-end output stays random.
+- [x] **Synthesis warm-start built + ran** (`scripts/train_pm_synthesis.py`):
+      prefix-tuning backprop through frozen M1. END-TO-END PIPELINE NOW GENERATES
+      COHERENT PT-BR (query→encode→TM1→PM.synthesize→TM1.decode→soft-prompts→M1).
+- [ ] **Synthesis on the M1+M2 integration path**: current warm-start trained only
+      the M1-only path, where soft-prompts are redundant with M1's own prompt
+      (CE −0.014 vs baseline = marginal). Real value needs training synthesis to
+      fold in M2/ICE tokens on composite tasks (where M1 alone can't answer).
 - [ ] Run GRPO memory controller; then end-to-end eval vs baselines
 
 ## Phase 4: RTX runtime
