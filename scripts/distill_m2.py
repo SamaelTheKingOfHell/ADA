@@ -60,6 +60,11 @@ def main() -> None:
     ap.add_argument("--globs", nargs="+",
                     default=[str(SMAI_CORPUS / "M2" / "**" / "*.jsonl")])
     ap.add_argument("--output", default="models/m2-logic")
+    ap.add_argument("--teacher-4bit", action="store_true",
+                    help="load teacher in 4-bit (bitsandbytes) to fit big teachers in 16GB")
+    ap.add_argument("--student-lora", action="store_true",
+                    help="train student with LoRA (fits larger students in 16GB)")
+    ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--lr", type=float, default=2e-5)
@@ -87,14 +92,38 @@ def main() -> None:
         SFTDataset(pairs, tok, args.max_len), batch_size=args.batch_size,
         shuffle=True, collate_fn=make_collator(tok.pad_token_id))
 
-    teacher = AutoModelForCausalLM.from_pretrained(
-        args.teacher, dtype=torch.bfloat16).to(device).eval()
+    if args.teacher_4bit:
+        from transformers import BitsAndBytesConfig
+        bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                 bnb_4bit_compute_dtype=torch.bfloat16)
+        teacher = AutoModelForCausalLM.from_pretrained(
+            args.teacher, quantization_config=bnb, device_map={"": 0}).eval()
+    else:
+        teacher = AutoModelForCausalLM.from_pretrained(
+            args.teacher, dtype=torch.bfloat16).to(device).eval()
     for p in teacher.parameters():
         p.requires_grad_(False)
+
     student = AutoModelForCausalLM.from_pretrained(
         args.student, dtype=torch.bfloat16).to(device)
+    if args.student_lora:
+        from peft import LoraConfig, get_peft_model
+        student.config.use_cache = False
+        student.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False})
+        student = get_peft_model(student, LoraConfig(
+            r=args.lora_r, lora_alpha=args.lora_r * 2, lora_dropout=0.05, bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                            "gate_proj", "up_proj", "down_proj"]))
+        student.enable_input_require_grads()
+    trainable = [p for p in student.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(trainable, lr=args.lr)
 
-    opt = torch.optim.AdamW(student.parameters(), lr=args.lr)
+    # teacher/student must share a vocabulary for logit KD
+    tv, sv = teacher.config.vocab_size, student.config.vocab_size
+    if tv != sv:
+        raise SystemExit(f"vocab mismatch (teacher {tv} vs student {sv}); logit-KD invalid")
     step = 0
     for epoch in range(args.epochs):
         for batch in loader:
@@ -108,7 +137,7 @@ def main() -> None:
                            args.temperature, args.alpha)
             opt.zero_grad()
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(student.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(trainable, 1.0)
             opt.step()
             step += 1
             if step % 20 == 0:
@@ -119,6 +148,8 @@ def main() -> None:
             break
 
     Path(args.output).mkdir(parents=True, exist_ok=True)
+    if args.student_lora:
+        student = student.merge_and_unload()
     student.save_pretrained(args.output)
     tok.save_pretrained(args.output)
     print(f"  Saved distilled M2 → {args.output}")
