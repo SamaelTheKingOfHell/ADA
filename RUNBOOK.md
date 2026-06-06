@@ -20,7 +20,10 @@ pytest                        # config / representation / ICE parsing / adapter+
 
 ## 1. Specialists (distilled)
 ```bash
-python scripts/finetune_m1.py --output models/m1-ptbr            # Qwen3-4B PT-BR LoRA SFT
+# 1a. Data — the SMAI corpus was never populated; pull PT-BR instruction data:
+python scripts/fetch_data.py --limit 20000 --val-size 1000      # → data/m1_sft.jsonl, data/canarim_eval.jsonl
+# 1b. Train:
+python scripts/finetune_m1.py --globs data/m1_sft.jsonl --output models/m1-ptbr  # Qwen3-4B PT-BR LoRA SFT
 python scripts/distill_m2.py  --student <pruned-base> --output models/m2-logic
 ```
 Set `specialists.m2_model = models/m2-logic` in your `ada.json`.
