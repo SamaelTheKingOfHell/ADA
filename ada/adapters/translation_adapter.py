@@ -65,7 +65,11 @@ class TranslationAdapter(nn.Module):
 
         attended, _ = self.cross_attn(q, kv, kv,
                                       key_padding_mask=key_padding_mask)
-        x = self.attn_norm(q + attended)
+        # NOTE: do NOT residual-add the learned query `q` here. Adding it lets the
+        # module emit norm(q) (a constant, input-independent vector) by driving
+        # attended->0, which collapses InfoNCE to ln(N). Output must derive from the
+        # input-attended values.
+        x = self.attn_norm(attended)
         x = self.ffn_norm(x + self.ffn(x))
         return x                                          # (B, K, D)
 

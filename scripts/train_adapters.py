@@ -40,7 +40,7 @@ def main() -> None:
     ap.add_argument("--output", default="models/adapters")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=16)
-    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--lr", type=float, default=3e-4)  # 1e-3 contributed to collapse
     ap.add_argument("--limit", type=int, default=50000)
     ap.add_argument("--max-steps", type=int, default=-1)
     args = ap.parse_args()
