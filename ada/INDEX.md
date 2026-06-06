@@ -9,6 +9,7 @@ specialists to TensorRT-LLM behind the same interfaces.
 | `config.py` | Central configuration dataclasses; encodes resolved decisions. |
 | `representation.py` | `SharedTokens` (K-token sequence) + `KnowledgeChunk` + enums. |
 | `cli.py` | CLI: `health`, `run`, `eval`. |
+| `data/` | SMAI corpus → SFT pairs; Canarim → eval rows; SFT tokenization plumbing. |
 | `specialists/` | Frozen M1 (language) and M2 (logic) wrappers. |
 | `adapters/` | Sequence-valued, cross-modally aligned translation adapters. |
 | `orchestrator/` | The PM: routing, memory control, synthesis-as-assembly. |

@@ -12,9 +12,12 @@ is validated on **decoded output** before the next phase begins.
 - [ ] ICE client wired to the **live** Letta + Graphiti daemons (`ada health` green)
 
 ## Phase 1: Specialists (distilled)
-- [ ] M1 = Qwen3-4B, PT-BR fine-tune on SMAI corpus → NVFP4
-- [ ] M2 = distilled from Nemotron Nano 2 (ModelOpt prune + KD) → NVFP4
-- [ ] Frozen specialist wrappers + hidden-state extraction
+- [x] Frozen specialist wrappers + hidden-state extraction (`ada/specialists`)
+- [x] Data layer: SMAI corpus → SFT pairs; Canarim → eval rows (`ada/data`)
+- [x] M1 fine-tune script — Qwen3-4B LoRA SFT (`scripts/finetune_m1.py`)
+- [x] M2 distillation script — logit KD from Nemotron Nano 2 (`scripts/distill_m2.py`)
+- [ ] Run M1 SFT → adapter; run M2 KD → checkpoint  (GPU jobs, launched locally)
+- [ ] Quantize both to NVFP4 (ModelOpt → TensorRT-LLM, Phase 4 toolchain)
 
 ## Phase 2: Aligned, sequence-valued adapters
 - [ ] TM1, TM2: specialist hidden seq → K shared tokens (and back)

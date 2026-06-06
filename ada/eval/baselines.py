@@ -22,19 +22,32 @@ class M1AloneBaseline:
 
 
 class ToolAgentBaseline:
-    """Tool-calling agent baseline (M2 + ICE as tools).
+    """Tool-augmented baseline: an agent LLM with M2 (logic) and ICE (memory) tools.
 
-    Scaffold only — wiring a real agent loop (function-calling prompt, tool
-    dispatch, observation injection) is a Phase-3 task tracked in ROADMAP.md. Left
-    explicit rather than faked.
+    Minimal but real: it consults the tools and folds their text outputs into the
+    agent's context, then answers. This is the honest comparison — if ADA's learned
+    orchestration can't beat a plain LLM that just reads tool outputs as text, the
+    architecture isn't paying for itself. (A full ReAct loop is a later refinement;
+    this always-consult variant is a fair, strong baseline.)
     """
 
-    def __init__(self, agent_llm, m2=None, memory=None) -> None:
-        self.agent_llm = agent_llm
-        self.m2 = m2
-        self.memory = memory
+    def __init__(self, agent_llm, m2=None, memory=None,
+                 max_new_tokens: int = 256) -> None:
+        self.agent_llm = agent_llm   # an M1-like specialist (build_prompt + generate)
+        self.m2 = m2                 # optional logic specialist
+        self.memory = memory         # optional MemoryFabric
+        self.max_new_tokens = max_new_tokens
 
     def predict(self, query: str) -> str:
-        raise NotImplementedError(
-            "ToolAgentBaseline is a Phase-3 scaffold; agent loop not yet wired."
-        )
+        observations: list[str] = []
+        if self.memory is not None:
+            ctx = self.memory.as_context(query)
+            if ctx:
+                observations.append(ctx)
+        if self.m2 is not None:
+            logic = self.m2.generate(query, max_new_tokens=128)
+            if logic.strip():
+                observations.append(f"[FERRAMENTA: lógica]\n{logic.strip()}")
+        context = "\n".join(observations)
+        prompt = self.agent_llm.build_prompt(query, context)
+        return self.agent_llm.generate(prompt, max_new_tokens=self.max_new_tokens)
