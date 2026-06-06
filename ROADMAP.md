@@ -20,14 +20,15 @@ is validated on **decoded output** before the next phase begins.
 - [ ] Quantize both to NVFP4 (ModelOpt → TensorRT-LLM, Phase 4 toolchain)
 
 ## Phase 2: Aligned, sequence-valued adapters
-- [ ] TM1, TM2: specialist hidden seq → K shared tokens (and back)
-- [ ] Cross-modal alignment objective (paired/contrastive, anchored)
-- [ ] Reconstruction + alignment gates
+- [x] TM1, TM2 modules: hidden seq → K shared tokens (and back) (`ada/adapters`)
+- [x] Cross-modal alignment objective + training script (`scripts/train_adapters.py`)
+- [ ] Run adapter alignment; validate alignment gate (GPU job)
 
 ## Phase 3: Orchestrator (PM)
-- [ ] Routing head — gate on real routing accuracy
+- [x] Routing training script — supervised, SMAI routing set, ≥85% gate (`scripts/train_pm_routing.py`)
+- [ ] Run routing training (GPU job)
 - [ ] Synthesis head — assemble (not average) → decoded-text gate vs baselines
-- [ ] Memory controller — GRPO (MemFactory/Memory-R1), reward = decoded correctness
+- [ ] Memory controller — GRPO (MemFactory/Memory-R1), reward = decoded correctness  ← next
 
 ## Phase 4: RTX runtime
 - [ ] Export specialists to TensorRT-LLM (NVFP4); GGUF fallback
