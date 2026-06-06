@@ -15,9 +15,10 @@ env/
 ENV/
 
 # ── ML artifacts (weights, datasets, indices) ────────────
-models/
-data/
-checkpoints/
+# Root-anchored (leading /) so the ada/data/ source package is NOT ignored.
+/models/
+/data/
+/checkpoints/
 *.pt
 *.pth
 *.ckpt
