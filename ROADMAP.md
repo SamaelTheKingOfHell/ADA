@@ -35,5 +35,7 @@ is validated on **decoded output** before the next phase begins.
 - [ ] C++/Rust host wiring M1 ⇄ PM ⇄ M2 ⇄ ICE; fused PM+adapters
 
 ## Phase 5: Validation
-- [ ] End-to-end Canarim eval beats M1-alone and tool-agent baselines
+- [x] End-to-end eval runner — ADA vs M1-alone vs tool-agent (`scripts/run_eval.py`)
+- [x] Runbook tying the full sequence together (`RUNBOOK.md`)
+- [ ] Run it: ADA must beat both baselines on Canarim (decoded F1) — needs trained weights
 - [ ] **Modularity test**: swap M2, retrain only TM2, PM passes untouched

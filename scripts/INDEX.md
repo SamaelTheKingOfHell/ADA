@@ -10,3 +10,4 @@ Run order: `finetune_m1` + `distill_m2` → `train_adapters` → `train_pm_routi
 | `train_adapters.py` | 2 | TM1/TM2 — same-text cross-modal InfoNCE alignment (frozen specialists). |
 | `train_pm_routing.py` | 3 | PM routing head — supervised on the SMAI routing set; ≥85% gate. |
 | `train_pm_grpo.py` | 3 | PM memory controller — GRPO; reward = decoded F1 − recall penalty. |
+| `run_eval.py` | 5 | End-to-end eval: ADA vs M1-alone vs tool-agent on Canarim (decoded F1). |
