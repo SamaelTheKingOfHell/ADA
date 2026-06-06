@@ -22,13 +22,20 @@ is validated on **decoded output** before the next phase begins.
 ## Phase 2: Aligned, sequence-valued adapters
 - [x] TM1, TM2 modules: hidden seq → K shared tokens (and back) (`ada/adapters`)
 - [x] Cross-modal alignment objective + training script (`scripts/train_adapters.py`)
-- [ ] Run adapter alignment; validate alignment gate (GPU job)
+- [x] **Ran alignment — validated**: align_loss 2.77→0.01; same/diff cosine 0.75/0.16
+      (+0.60 gap). Caught & fixed a representation-collapse bug (learned-query residual).
 
 ## Phase 3: Orchestrator (PM)
-- [x] Routing training script — supervised, SMAI routing set, ≥85% gate (`scripts/train_pm_routing.py`)
+- [x] Routing dataset generator (`scripts/gen_routing.py`) — SMAI's was empty
+- [x] Routing training script (`scripts/train_pm_routing.py`)
+- [x] **Ran routing — gate PASSED** (val_route_acc 1.000 on aligned shared tokens)
 - [x] Synthesis-as-assembly head (`ada/orchestrator/pm.py`)
-- [x] Memory-controller GRPO trainer — decoded-F1 reward − recall penalty (`scripts/train_pm_grpo.py`)
-- [ ] Run routing → synthesis warm-start → GRPO (GPU jobs)
+- [x] Memory-controller GRPO trainer (`scripts/train_pm_grpo.py`)
+- [ ] **Synthesis warm-start (KEYSTONE, not yet built)**: train PM.synthesize +
+      TM1.decode so soft-prompts steer frozen M1 to the target answer (prefix-tuning
+      style, backprop through frozen M1). GRPO only tunes the controller, so this
+      supervised step is required first or end-to-end output stays random.
+- [ ] Run GRPO memory controller; then end-to-end eval vs baselines
 
 ## Phase 4: RTX runtime
 - [ ] Export specialists to TensorRT-LLM (NVFP4); GGUF fallback
