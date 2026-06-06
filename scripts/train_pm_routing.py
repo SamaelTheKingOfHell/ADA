@@ -21,6 +21,11 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+try:  # Windows consoles default to cp1252; our output (incl. PT-BR) is UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ada.adapters import TranslationAdapter  # noqa: E402
 from ada.config import ADAConfig, ROUTE_LABELS  # noqa: E402

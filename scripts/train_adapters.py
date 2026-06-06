@@ -20,6 +20,11 @@ from pathlib import Path
 
 import torch
 
+try:  # Windows consoles default to cp1252; our output (incl. PT-BR) is UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ada.adapters import TranslationAdapter, alignment_loss  # noqa: E402
 from ada.config import ADAConfig  # noqa: E402

@@ -11,6 +11,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+
+try:  # Windows consoles default to cp1252; ADA output (incl. PT-BR) is UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 
 from ada.config import ADAConfig
 

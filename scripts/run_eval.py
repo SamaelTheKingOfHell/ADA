@@ -16,6 +16,11 @@ import json
 import sys
 from pathlib import Path
 
+try:  # Windows consoles default to cp1252; our output (incl. PT-BR) is UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ada.config import ADAConfig  # noqa: E402
 from ada.data import load_canarim  # noqa: E402
