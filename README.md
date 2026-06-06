@@ -1,25 +1,52 @@
 # ADA
 
+> **CONFIDENTIAL — Imperial Trade Secret.** Private asset. No public remotes.
+
 > Modular cognitive architecture — a clean rebuild.
 
-A small, frozen set of specialist models coordinated by a lightweight orchestrator
-operating over a **shared, sequence-valued** representation. ADA is the ground-up
-restart of the earlier SMAI prototype, redesigned around three principles that the
-prototype missed:
+Frozen language (**M1**) and logic (**M2**) specialists, coordinated by a
+lightweight orchestrator (**PM**) over a **shared, sequence-valued** representation,
+with knowledge served by the **Imperial Memory Fabric** (Letta + Graphiti).
+Designed for **RTX 5070 Ti** (Blackwell, NVFP4) via a Python-train → compiled-runtime
+hybrid. Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-1. **The shared space must actually be shared.** Adapters are aligned across
-   modalities, not trained as independent autoencoders.
-2. **Representations are sequence-valued, not single pooled vectors** — so the
-   orchestrator can *assemble* specialist outputs into ordered, coherent
-   responses rather than average them.
-3. **Everything is judged on decoded output**, end to end, against a real
-   baseline — not on cosine similarity inside an embedding space.
+The three things SMAI got wrong, fixed here:
+1. The shared space is **genuinely shared** (adapters aligned cross-modally).
+2. Representations are **sequence-valued** (K tokens) so the PM **assembles**, not averages.
+3. Everything is **judged on decoded text**, end to end, against real baselines.
 
-## Status
+## Status — Phase 0 (scaffolding & contracts)
 
-🌱 **Fresh start.** Repository initialized; architecture and components to be
-built. Nothing here is carried over from SMAI except the lessons.
+Package skeleton is in place; interfaces are real. Adapters/PM are untrained, so the
+pipeline runs structurally but is **not yet a working model** — by design (no faked
+competence). See [ROADMAP.md](ROADMAP.md).
 
 ## Layout
 
-_To be defined as the build proceeds._ Each folder will carry an `INDEX.md`.
+```
+ada/
+├── config.py          # central config (decisions encoded)
+├── representation.py   # SharedTokens (K-token seq) + KnowledgeChunk + enums
+├── specialists/        # frozen M1 (Qwen3-4B) + M2 (Nemotron-distilled)
+├── adapters/           # sequence-valued, cross-modally aligned adapters
+├── orchestrator/       # PM: routing, memory control (GRPO), synthesis-as-assembly
+├── ice/                # Imperial Memory Fabric client (Letta + Graphiti)
+├── pipeline/           # end-to-end engine
+├── eval/               # honest decoded-text eval + baselines
+└── cli.py              # health / run / eval
+tests/                  # config, representation, ICE parsing, adapter/PM shapes
+```
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+
+# Check the Imperial Memory Fabric (needs the Letta/Graphiti daemons up; no models):
+python -m ada.cli health
+
+# Run tests:
+pytest
+```
+
+`run`/`eval` require the models and trained adapter/PM weights (Phases 1–3).

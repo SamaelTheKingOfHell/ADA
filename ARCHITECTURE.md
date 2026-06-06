@@ -238,8 +238,9 @@ Each gate validated on decoded output before the next stage.
 - Memory controller trained with **GRPO**.
 
 **Open:**
-- M1's PT-BR base: which Portuguese-capable model to distill/fine-tune from
-  (Nemotron PT-BR is weak). M2 distills from Nemotron Nano 2.
+- ~~M1's PT-BR base~~ → **resolved: Qwen3-4B** (best open PT-BR at 4B, Apache-2.0;
+  PT-BR fine-tune on the SMAI corpus). Fallbacks: GAIA (Gemma-3-4B-PT), Tucano-2.
+  M2 distills from Nemotron Nano 2.
 - Specialist sizes: symmetric **~4B** (max speed) vs asymmetric **M1 ≤8B / M2 ~4B**
   (better PT-BR generation). Decide on the eval.
 - Reuse SMAI's trained M1/M2 only if they benchmark competitively vs a fresh distill.

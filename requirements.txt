@@ -1,0 +1,15 @@
+# ADA — Phase 0–3 (train / experiment in Python)
+torch>=2.4
+transformers>=4.51        # Qwen3 support
+accelerate>=0.34
+tokenizers>=0.20
+sentencepiece>=0.2
+numpy>=1.26
+httpx>=0.27               # ICE client (Letta / Graphiti / Delegator over HTTP)
+
+# Dev / test
+pytest>=8.0
+
+# ── Phase 4 (RTX runtime) — added when we compile, often via WSL on Windows ──
+# nvidia-modelopt[torch]   # Minitron prune + KD + NVFP4 PTQ
+# tensorrt-llm             # NVFP4 engine build/serve (Blackwell)
