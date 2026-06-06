@@ -26,9 +26,9 @@ is validated on **decoded output** before the next phase begins.
 
 ## Phase 3: Orchestrator (PM)
 - [x] Routing training script — supervised, SMAI routing set, ≥85% gate (`scripts/train_pm_routing.py`)
-- [ ] Run routing training (GPU job)
-- [ ] Synthesis head — assemble (not average) → decoded-text gate vs baselines
-- [ ] Memory controller — GRPO (MemFactory/Memory-R1), reward = decoded correctness  ← next
+- [x] Synthesis-as-assembly head (`ada/orchestrator/pm.py`)
+- [x] Memory-controller GRPO trainer — decoded-F1 reward − recall penalty (`scripts/train_pm_grpo.py`)
+- [ ] Run routing → synthesis warm-start → GRPO (GPU jobs)
 
 ## Phase 4: RTX runtime
 - [ ] Export specialists to TensorRT-LLM (NVFP4); GGUF fallback
