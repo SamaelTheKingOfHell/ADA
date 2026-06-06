@@ -39,13 +39,18 @@ def main() -> None:
     ap.add_argument("--dataset", default=DEFAULT_ID)
     ap.add_argument("--limit", type=int, default=4000)
     ap.add_argument("--val-size", type=int, default=500)
-    ap.add_argument("--out-dir", default="data")
+    ap.add_argument("--config", default=None,
+                    help="dataset config name (e.g. 'main' for gsm8k)")
+    ap.add_argument("--train-out", default="data/m1_sft.jsonl")
+    ap.add_argument("--val-out", default="data/canarim_eval.jsonl")
     args = ap.parse_args()
 
     from datasets import load_dataset
 
-    print(f"  streaming {args.dataset} ...")
-    ds = load_dataset(args.dataset, split="train", streaming=True)
+    print(f"  streaming {args.dataset} ({args.config or 'default'}) ...")
+    ds = (load_dataset(args.dataset, args.config, split="train", streaming=True)
+          if args.config else
+          load_dataset(args.dataset, split="train", streaming=True))
     total = args.limit + args.val_size
     pairs: list[dict] = []
     for row in islice(ds, total * 3):  # over-sample to survive filtering
@@ -57,19 +62,18 @@ def main() -> None:
     if not pairs:
         raise SystemExit("No usable pairs — check dataset id / field names.")
 
-    out = Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     train, val = pairs[:args.limit], pairs[args.limit:args.limit + args.val_size]
 
-    def dump(path: Path, rows: list[dict]) -> None:
-        with open(path, "w", encoding="utf-8") as f:
+    def dump(path: str, rows: list[dict]) -> None:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    dump(out / "m1_sft.jsonl", train)
-    dump(out / "canarim_eval.jsonl", val)
-    print(f"  wrote {len(train)} → {out}/m1_sft.jsonl ; "
-          f"{len(val)} → {out}/canarim_eval.jsonl")
+    dump(args.train_out, train)
+    dump(args.val_out, val)
+    print(f"  wrote {len(train)} → {args.train_out} ; {len(val)} → {args.val_out}")
     print(f"  example: {train[0]}")
 
 

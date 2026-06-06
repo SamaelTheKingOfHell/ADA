@@ -88,11 +88,11 @@ def main() -> None:
         shuffle=True, collate_fn=make_collator(tok.pad_token_id))
 
     teacher = AutoModelForCausalLM.from_pretrained(
-        args.teacher, torch_dtype=torch.bfloat16).to(device).eval()
+        args.teacher, dtype=torch.bfloat16).to(device).eval()
     for p in teacher.parameters():
         p.requires_grad_(False)
     student = AutoModelForCausalLM.from_pretrained(
-        args.student, torch_dtype=torch.bfloat16).to(device)
+        args.student, dtype=torch.bfloat16).to(device)
 
     opt = torch.optim.AdamW(student.parameters(), lr=args.lr)
     step = 0
