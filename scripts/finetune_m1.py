@@ -60,12 +60,16 @@ def main() -> None:
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
 
+    # Load the FULL model onto the GPU for training. (device_map="auto" is an
+    # inference helper that offloads to CPU — it tanks GPU utilization here.)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, torch_dtype=torch.bfloat16,
-        device_map="auto")
+        args.model, dtype=torch.bfloat16).to(device)
+    model.config.use_cache = False
     model = get_peft_model(model, LoraConfig(
         r=16, lora_alpha=32, lora_dropout=0.05, bias="none",
         task_type="CAUSAL_LM", target_modules=LORA_TARGETS))
+    model.enable_input_require_grads()  # required for grad checkpointing + PEFT
     model.print_trainable_parameters()
 
     targs = TrainingArguments(
@@ -73,6 +77,8 @@ def main() -> None:
         per_device_train_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum, learning_rate=args.lr,
         bf16=True, logging_steps=20, save_strategy="epoch",
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         max_steps=args.max_steps, report_to=[])
     Trainer(model=model, args=targs, train_dataset=SFTDataset(pairs, tok, args.max_len),
             data_collator=make_collator(tok.pad_token_id)).train()
