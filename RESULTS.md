@@ -73,6 +73,28 @@ Built a recipe layer (schema + **semantic selector** + executor) over the frozen
   recipe — "language" is too broad a catch-all; recipe examples/threshold need tuning when
   skills genuinely diverge. Didn't affect the answer here.
 
+## Objective 2 — breadth at fixed budget: routing FIXED, but cost-win BLOCKED
+
+Good news and a wall. (N=20 quick pass; the bottleneck conclusion is robust at N=200.)
+
+- **Routing fixed:** the semantic selector routed **20/20 English GSM8K** math →
+  `math_explained` (the trained route head had failed entirely). Routing is solved.
+- **But no capability-per-compute win:**
+
+  | system | math | lang F1 | active params (math) |
+  |---|---|---|---|
+  | ADA (recipe) | 75% | 0.330 | ~5.5B (M1+M2) |
+  | Qwen2.5-3B | 80% | 0.285 | 3.1B (full) |
+
+  ADA ties a *smaller* monolith on math (within N=20 noise) while costing **more**.
+- **Root cause — the synthesis bottleneck, now decisive:** M2-alone is 92% on math, but
+  ADA's integration yields 75% — ~17 pts of the specialist's edge lost in the merge. ADA
+  can't *use* its strong specialist cleanly, so it can't beat even a small generalist.
+- **Conclusion:** Objective 2 is **blocked by lossy synthesis** (the same wall K=48 didn't
+  fix). The critical path is **answer-preservation through the merge (GRPO)** — *not*
+  routing (solved) and *not* width (ruled out). Did not run the 7B monolith: the bottleneck
+  is size-independent; no comparison improves until the merge is fixed.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm

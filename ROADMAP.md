@@ -66,5 +66,9 @@ is validated on **decoded output** before the next phase begins.
       open wrinkle. See RESULTS.md.
 - [x] Found: the **trained route head is brittle** (overfit PT-BR templates, misroutes
       OOD/English) — the semantic recipe selector supersedes it.
-- [ ] Re-measure **Objective 2** breadth via the recipe selector (trained router too
-      brittle for a fair number) + monolith comparisons (Qwen2.5-3B cached, 7B download).
+- [x] Re-measured **Objective 2** via the selector: **routing FIXED** (20/20 English
+      math → math_explained) but **NO cost-win** — ADA ties a *smaller* 3B monolith on
+      math (75 vs 80) while costing more; M2 92% → ADA 75% (lossy merge). Obj 2 is
+      **blocked by the synthesis bottleneck**, not routing.
+- [ ] **GRPO (answer-preservation) is the critical path** — it unblocks BOTH the math
+      gap AND Objective 2. Routing solved, width ruled out; the merge is the wall.
