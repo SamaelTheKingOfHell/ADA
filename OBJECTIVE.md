@@ -21,7 +21,7 @@ part(s) a query needs and *retrieves* knowledge instead of storing it in paramet
 
 ---
 
-## The Two Primary Objectives
+## The Primary Objectives
 
 ### Objective 1 — Decouple cognition from knowledge & logic  *(the foundation)*
 
@@ -65,12 +65,38 @@ vs a monolith of matching breadth.
 
 ---
 
+### Objective 3 — Adapt without growing: frozen core, skills as recipes + memory
+
+Once routing and synthesis are strong, the **entire cognitive core freezes** — M1, M2,
+the PM, the adapters. From then on ADA adapts the way **the Empire itself** does: not by
+retraining a brain, but by adding **modular skill recipes + knowledge in memory** that
+the frozen coordinator reads and follows.
+
+- **Most new skills are compositions, not new models.** A skill = existing primitives
+  (reasoning + language) coordinated over external knowledge by a recipe. *Coding*, for
+  instance, is reasoning (M2) + language/symbol manipulation (M1) + retrievable
+  syntax/API/example knowledge (ICE) + a recipe — the way a human codes with general
+  reasoning and the docs open, not a dedicated "coding lobe."
+- **The PM is trained *once* to be a general, recipe-following coordinator** — it routes
+  by interface and executes skill specs pulled from memory. After that, a new skill is
+  **pure data** (a recipe + knowledge): no retraining, no unfreezing.
+- **Knowledge/experience adaptation is a memory write, never a weight update** — so no
+  catastrophic forgetting, and the frozen core can be optimized/quantized once forever.
+
+**Honest ceiling:** composition + memory has a fluency/procedural limit. Reasoning +
+language + docs gets *surprisingly far*, but genuinely new low-level proficiency may
+still want a cheap specialist + adapter. **Doctrine: recipe + memory first; add a frozen
+specialist only when quality demands it.**
+
+---
+
 ## What Success Looks Like
 
 | Objective | The test |
 |---|---|
 | **1 — Decoupling** | Upgrade/replace any module (knowledge, logic, language) with **adapter-only** retraining; the rest untouched. Knowledge updates with no retraining at all. |
 | **2 — Capability per compute** | Matches a large generalist's **breadth** (language + logic + knowledge) at a **fraction of per-query compute / VRAM / latency** — running on hardware a matching monolith can't fit. |
+| **3 — Adapt without growth** | Teach ADA a **new skill** (e.g. basic coding) with **only a recipe + knowledge in memory** — no PM retraining, no new model — and reach usable quality. |
 
 ---
 
