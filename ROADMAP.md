@@ -51,4 +51,6 @@ is validated on **decoded output** before the next phase begins.
 - [x] **Modularity test PASSED**: swapped M2 (0.5B → Qwen2.5-Math-1.5B, hidden
       896→1536), retrained ONLY TM2 (TM1/M1/PM frozen) → aligned into the existing
       space (gap +0.53). New M2 GSM8K 87.5% vs M1-alone 55% → real complementarity.
-- [ ] Integration-path synthesis (M2 solves → fold answer into M1) + GSM8K eval
+- [x] **Integration synthesis + GSM8K eval — ADA WINS**: M1-alone 50% → ADA 72.5%
+      (+22.5%), also edging M2-alone (65%). Orchestrated specialists beat either alone
+      on decoded text. See RESULTS.md. (N=40, validation scale — firm up at N≥200.)
