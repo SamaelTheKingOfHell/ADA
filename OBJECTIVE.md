@@ -13,8 +13,11 @@ opposite direction:
 Small models learn the *general skill of handling information* — basic cognition —
 while the heavy, brittle content (formal logic, world knowledge) lives **outside**
 them, in modular, swappable parts. We scale the **organization**, not the **size**.
-The base models exist to learn *how information works and how to use it*, not to
-memorize everything.
+
+The goal is **not to replace large models** — it is to deliver **comparable capability
+at a fraction of the inference cost.** A monolith that can do language *and* logic *and*
+recall must be huge, and pays for all of it on every token. ADA activates only the small
+part(s) a query needs and *retrieves* knowledge instead of storing it in parameters.
 
 ---
 
@@ -41,20 +44,24 @@ frozen blob. Decoupling fixes them **by construction**.
 *Status:* **demonstrated at validation scale** — a specialist was swapped (0.5B →
 Math-1.5B) by retraining only its adapter, everything else frozen.
 
-### Objective 2 — Capability from coordination, not brute-force size  *(the bet)*
+### Objective 2 — Match capability at a fraction of the inference cost  *(the real goal)*
 
-The research thesis ADA exists to test:
+Not "replace scale" — **undercut its inference cost.** The claim:
 
-> A small cognitive core, orchestrating external logic and knowledge, can **approach
-> — and eventually match — the capability of far larger monolithic models.**
+> A compound system of small specialists + external modules delivers the **breadth of a
+> large generalist at far lower per-query compute** — by routing each query to only the
+> small part(s) it needs, and retrieving knowledge instead of storing it in parameters.
 
-If coordinating small specialists + external resources can rival brute-force scale,
-then the size race is not the only road to capability. This is an **open problem**,
-not a solved one. ADA's job is to chase it honestly.
+The bar is **capability-per-compute**, not raw capability. A broad monolith activates
+all of its (huge) parameters on every token; ADA aims to activate only what the query
+needs, and to run on hardware the monolith can't fit.
 
-*Status:* **open.** First evidence: the coordinated system beat the language
-generalist (+37.5% on GSM8K). It does **not** yet beat strong specialists or simple
-tool-agents — the coordination is still lossy. That gap is the work.
+*Status:* **open, and now measurable.** The saving is **system-level** (vs a broad
+monolith), realized through routing — so the router must be sharp and the synthesis
+cheap. Honest caveat: for a *single-domain* query, ADA's orchestration is *overhead*
+versus the one right specialist; the win shows up across a *mix* of tasks a single small
+model couldn't all handle. Measure: quality at a fixed compute / VRAM / latency budget
+vs a monolith of matching breadth.
 
 ---
 
@@ -63,7 +70,7 @@ tool-agents — the coordination is still lossy. That gap is the work.
 | Objective | The test |
 |---|---|
 | **1 — Decoupling** | Upgrade/replace any module (knowledge, logic, language) with **adapter-only** retraining; the rest untouched. Knowledge updates with no retraining at all. |
-| **2 — Coordination > scale** | The coordinated small-part system **matches or beats a much larger monolith** on real tasks, at a fraction of *active* parameters. |
+| **2 — Capability per compute** | Matches a large generalist's **breadth** (language + logic + knowledge) at a **fraction of per-query compute / VRAM / latency** — running on hardware a matching monolith can't fit. |
 
 ---
 
