@@ -1,0 +1,13 @@
+{
+  "name": "math_explained",
+  "trigger": "a math or arithmetic word problem to be solved and explained clearly",
+  "examples": [
+    "Quanto é 47 mais 58?",
+    "Se João tem o dobro da idade de Maria e Maria tem 15 anos, qual a idade de João?",
+    "Resolva: 12 vezes 8 menos 5.",
+    "Um trem percorre 240 km em 3 horas. Qual a velocidade média?"
+  ],
+  "plan": ["solve", "answer"],
+  "style": "Explique o raciocínio passo a passo em português e dê a resposta final.",
+  "knowledge_hint": ""
+}

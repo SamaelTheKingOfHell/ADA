@@ -1,0 +1,13 @@
+{
+  "name": "factual",
+  "trigger": "a factual or world-knowledge question best answered from external memory",
+  "examples": [
+    "Qual é a capital da França?",
+    "Quem foi Santos Dumont?",
+    "Em que ano o homem chegou à Lua?",
+    "Qual é a moeda do Japão?"
+  ],
+  "plan": ["recall", "answer"],
+  "style": "Responda de forma direta em português, usando o conhecimento recuperado.",
+  "knowledge_hint": ""
+}

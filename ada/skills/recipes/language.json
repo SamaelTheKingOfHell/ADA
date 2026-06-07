@@ -1,0 +1,13 @@
+{
+  "name": "language",
+  "trigger": "a language task: rewrite, translate, summarize, correct, or explain text",
+  "examples": [
+    "Reescreva esta frase de forma mais formal.",
+    "Traduza para o inglês: bom dia.",
+    "Resuma o texto a seguir em uma frase.",
+    "Corrija a gramática desta frase."
+  ],
+  "plan": ["answer"],
+  "style": "",
+  "knowledge_hint": ""
+}
