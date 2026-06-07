@@ -34,9 +34,12 @@ class MemoryFabric:
     # ── read ─────────────────────────────────────────────────────────
     def recall(self, query: str, top_k: int | None = None) -> list[KnowledgeChunk]:
         k = top_k or self.cfg.top_k
-        if self.cfg.use_gateway and self.gateway.health():
-            return self.gateway.recall(query, k)
-        return self.graphiti.search(query, k)
+        try:  # ICE is best-effort — if ADA's isolated memory daemons are down, no-op
+            if self.cfg.use_gateway and self.gateway.health():
+                return self.gateway.recall(query, k)
+            return self.graphiti.search(query, k)
+        except Exception:
+            return []
 
     def as_context(self, query: str, top_k: int | None = None) -> str:
         """Recall and render an injection-ready context block for M1."""

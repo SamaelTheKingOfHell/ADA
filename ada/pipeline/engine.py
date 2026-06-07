@@ -93,7 +93,8 @@ class ADAPipeline:
 
         specialist_tokens: list[torch.Tensor] = []
         if route in ("M2", "M1+M2"):
-            m2_hidden, m2_mask = self.m2.encode([query])
+            m2_solution = self.m2.solve(query)                   # M2 actually computes
+            m2_hidden, m2_mask = self.m2.encode([m2_solution])   # encode its SOLUTION
             specialist_tokens.append(self.tm2.encode(m2_hidden.float(), m2_mask))
 
         ice_context = ""

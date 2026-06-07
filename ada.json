@@ -1,0 +1,13 @@
+{
+  "specialists": {
+    "m1_model": "models/m1-merged",
+    "m2_model": "Qwen/Qwen2.5-Math-1.5B-Instruct"
+  },
+  "ice": {
+    "use_gateway": false,
+    "delegator_url": "",
+    "letta_url": "http://127.0.0.1:8285",
+    "graphiti_url": "http://127.0.0.1:8002",
+    "session_id": "ada-private"
+  }
+}

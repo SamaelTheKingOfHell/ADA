@@ -17,7 +17,23 @@ class M2LogicSpecialist(Specialist):
                  dtype: torch.dtype = torch.bfloat16, max_seq_len: int = 2048) -> None:
         if not model_name:
             raise ValueError(
-                "M2 checkpoint not set — distill from Nemotron Nano 2 (Phase 1) and "
-                "set ADAConfig.specialists.m2_model to the checkpoint path."
+                "M2 checkpoint not set — set ADAConfig.specialists.m2_model "
+                "to the logic specialist (e.g. Qwen/Qwen2.5-Math-1.5B-Instruct)."
             )
         super().__init__(model_name, device, dtype, max_seq_len)
+
+    @torch.no_grad()
+    def solve(self, query: str, max_new_tokens: int = 320) -> str:
+        """M2 computes its solution (chat-template generation) — the 'M2 solves' step
+        the integration synthesis was trained on."""
+        if getattr(self.tokenizer, "chat_template", None):
+            text = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": query}],
+                tokenize=False, add_generation_prompt=True)
+        else:
+            text = query
+        tok = self.tokenizer(text, return_tensors="pt", truncation=True,
+                             max_length=self.max_seq_len).to(self.device)
+        out = self.model.generate(**tok, max_new_tokens=max_new_tokens, do_sample=False)
+        return self.tokenizer.decode(out[0][tok["input_ids"].shape[1]:],
+                                     skip_special_tokens=True)
