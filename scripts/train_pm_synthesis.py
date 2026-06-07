@@ -164,6 +164,8 @@ def main() -> None:
         if 0 < args.max_steps <= step:
             break
 
+    for out in (args.pm_out, args.tm1_out):
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
     torch.save(pm.state_dict(), args.pm_out)
     torch.save(tm1.state_dict(), args.tm1_out)
     print(f"  Saved synthesis-trained PM -> {args.pm_out}; TM1 -> {args.tm1_out}")
