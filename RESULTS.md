@@ -41,6 +41,23 @@ cost (flagged day one) is now quantified at ~10 pts.
 | PM routing (on aligned tokens) | val_route_acc 100% (templated) |
 | PM synthesis (M1+M2 integration) | end-to-end GSM8K +22.5% over M1-alone |
 
+## Experiment: wider bottleneck (K=16 → K=48) — NEGATIVE
+
+Hypothesis: the math lost in compression is a *capacity* problem; widening the shared
+vector should recover it. **Rejected.** N=200 @512-tok, equal training budget:
+
+| | ADA | M1-alone | M2-alone |
+|---|---|---|---|
+| K=16 | **82.5%** | 45% | 92% |
+| K=48 | **76.0%** | 48% | 92% |
+
+Tripling the width did **not** help — it was slightly *worse*. The early tell held
+(synthesis loss was ~flat at 3× width). Conclusion: the loss is **not** the vector being
+too narrow; it's M1 **regenerating** the answer (weak at math) from the compressed
+instruction, compounded by more params to fit on the same data. **Decision: keep K=16;
+the next lever is GRPO** (reward the correct *final answer*) — which directly pressures
+answer-preservation — not more width.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm

@@ -56,4 +56,7 @@ is validated on **decoded output** before the next phase begins.
       synthesis bottleneck is lossy (~10pts) on a pure-specialist task. See RESULTS.md.
 - [ ] **Composite-task eval** (language+logic, neither specialist alone suffices) —
       where ADA's blending should beat BOTH specialists. The real value test.
-- [ ] Reduce bottleneck cost: larger K / better synthesis, or hybrid text-inject.
+- [x] Tried larger bottleneck (K=16→48): **NEGATIVE** — ADA 76% < 82.5% (capacity
+      isn't the limiter; M1 regenerating the answer is). See RESULTS.md.
+- [ ] **GRPO** (reward correct final answer) — the lever that directly preserves the
+      answer through synthesis. Next experiment.
