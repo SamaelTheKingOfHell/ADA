@@ -40,7 +40,7 @@ def pred_num(s):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="ADA Objective 2 — breadth at fixed budget")
-    ap.add_argument("--mode", choices=["ada", "monolith"], required=True)
+    ap.add_argument("--mode", choices=["ada", "ada-recipe", "monolith"], required=True)
     ap.add_argument("--model", default=None, help="monolith HF id")
     ap.add_argument("--config", default="ada.json")
     ap.add_argument("--weights", default="models/pm-int")
@@ -64,7 +64,17 @@ def main() -> None:
             out = pipe.run(q, max_new_tokens=mnt)
             routes[kind].append(out["route"])
             return out["answer"]
-        label = "ADA (M1 4B + M2 1.5B, routed)"
+        label = "ADA (M1 4B + M2 1.5B, trained-router)"
+    elif args.mode == "ada-recipe":
+        from ada.skills import RecipeOrchestrator
+        orch = RecipeOrchestrator.from_config(ADAConfig.load(args.config),
+                                              weights_dir=args.weights)
+
+        def gen(q, kind):
+            o = orch.answer(q, max_new_tokens=mnt)
+            routes[kind].append(o["skill"])
+            return o["answer"]
+        label = "ADA (recipe-following selector)"
     else:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         tok = AutoTokenizer.from_pretrained(args.model)
@@ -88,7 +98,7 @@ def main() -> None:
     print(f"\n=== {label} ===")
     print(f"  MATH (GSM8K exact-match):     {mc}/{len(math_rows)} = {mc/len(math_rows):.1%}")
     print(f"  LANGUAGE (Canarim token-F1):  {lf:.3f}")
-    if args.mode == "ada":
+    if args.mode in ("ada", "ada-recipe"):
         from collections import Counter
         print(f"  routes math: {dict(Counter(routes['math']))}")
         print(f"  routes lang: {dict(Counter(routes['lang']))}")
