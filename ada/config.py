@@ -99,4 +99,8 @@ class ADAConfig:
 
     @classmethod
     def default(cls) -> "ADAConfig":
-        return cls()
+        c = cls()
+        import os
+        if os.environ.get("ADA_K"):  # experiment knob: shared-token count (bottleneck width)
+            c.shared.k_tokens = int(os.environ["ADA_K"])
+        return c
