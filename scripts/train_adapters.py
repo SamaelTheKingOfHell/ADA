@@ -38,6 +38,10 @@ def main() -> None:
     ap.add_argument("--globs", nargs="+",
                     default=[str(SMAI_CORPUS / "**" / "*.jsonl")])
     ap.add_argument("--output", default="models/adapters")
+    ap.add_argument("--tm1-init", default=None,
+                    help="load an existing tm1.pt (e.g. to align a NEW M2 into it)")
+    ap.add_argument("--freeze-tm1", action="store_true",
+                    help="freeze TM1, train only TM2 — the modularity test (swap M2, retrain its adapter)")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--lr", type=float, default=3e-4)  # 1e-3 contributed to collapse
@@ -63,9 +67,19 @@ def main() -> None:
     tm1 = TranslationAdapter(m1.hidden_size, d, k,
                              specialist_input_dim=m1.hidden_size).to(device)
     tm2 = TranslationAdapter(m2.hidden_size, d, k).to(device)
+    if args.tm1_init:
+        tm1.load_state_dict(torch.load(args.tm1_init, map_location=device))
+        print(f"  loaded TM1 init from {args.tm1_init}")
 
-    opt = torch.optim.AdamW(list(tm1.parameters()) + list(tm2.parameters()),
-                            lr=args.lr, weight_decay=0.01)
+    params = list(tm2.parameters())
+    if args.freeze_tm1:
+        for p in tm1.parameters():
+            p.requires_grad_(False)
+        tm1.eval()
+        print("  TM1 FROZEN — training only TM2 (modularity test)")
+    else:
+        params += list(tm1.parameters())
+    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.01)
 
     step = 0
     for epoch in range(args.epochs):
@@ -82,8 +96,7 @@ def main() -> None:
 
             opt.zero_grad()
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                list(tm1.parameters()) + list(tm2.parameters()), 1.0)
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
             step += 1
             if step % 20 == 0:

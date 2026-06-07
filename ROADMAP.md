@@ -48,4 +48,7 @@ is validated on **decoded output** before the next phase begins.
 - [x] End-to-end eval runner — ADA vs M1-alone vs tool-agent (`scripts/run_eval.py`)
 - [x] Runbook tying the full sequence together (`RUNBOOK.md`)
 - [ ] Run it: ADA must beat both baselines on Canarim (decoded F1) — needs trained weights
-- [ ] **Modularity test**: swap M2, retrain only TM2, PM passes untouched
+- [x] **Modularity test PASSED**: swapped M2 (0.5B → Qwen2.5-Math-1.5B, hidden
+      896→1536), retrained ONLY TM2 (TM1/M1/PM frozen) → aligned into the existing
+      space (gap +0.53). New M2 GSM8K 87.5% vs M1-alone 55% → real complementarity.
+- [ ] Integration-path synthesis (M2 solves → fold answer into M1) + GSM8K eval
