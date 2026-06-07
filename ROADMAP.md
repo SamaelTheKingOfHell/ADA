@@ -51,6 +51,9 @@ is validated on **decoded output** before the next phase begins.
 - [x] **Modularity test PASSED**: swapped M2 (0.5B → Qwen2.5-Math-1.5B, hidden
       896→1536), retrained ONLY TM2 (TM1/M1/PM frozen) → aligned into the existing
       space (gap +0.53). New M2 GSM8K 87.5% vs M1-alone 55% → real complementarity.
-- [x] **Integration synthesis + GSM8K eval — ADA WINS**: M1-alone 50% → ADA 72.5%
-      (+22.5%), also edging M2-alone (65%). Orchestrated specialists beat either alone
-      on decoded text. See RESULTS.md. (N=40, validation scale — firm up at N≥200.)
+- [x] **Integration synthesis + GSM8K eval** (N=200 @512-tok): ADA 82.5% beats
+      M1-alone 45.0% (**+37.5%**) but loses to M2-alone 92.0% (−9.5%) — the K=16
+      synthesis bottleneck is lossy (~10pts) on a pure-specialist task. See RESULTS.md.
+- [ ] **Composite-task eval** (language+logic, neither specialist alone suffices) —
+      where ADA's blending should beat BOTH specialists. The real value test.
+- [ ] Reduce bottleneck cost: larger K / better synthesis, or hybrid text-inject.

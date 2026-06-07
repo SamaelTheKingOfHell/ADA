@@ -5,19 +5,30 @@
 All trained and measured on a single RTX 5070 Ti (16 GB). No fabricated metrics; no
 embedding-space proxies; every headline number is **decoded text** with real specialists.
 
-## Headline: the orchestrated system beats its baselines
+## Headline: beats the generalist; loses to the specialist on its home turf
 
-GSM8K, 40 held-out problems, greedy, 320-token budget:
+GSM8K (greedy). Confirmation run is N=200 @ 512-token budget:
 
-| System | Accuracy |
-|---|---|
-| M1-alone (Qwen3-4B PT-BR) | 50.0% |
-| M2-alone (Qwen2.5-Math-1.5B) | 65.0% |
-| **ADA (M1 + M2, learned orchestration)** | **72.5%** |
+| System | N=40 @320-tok | **N=200 @512-tok** |
+|---|---|---|
+| M1-alone (Qwen3-4B PT-BR) | 50.0% | **45.0%** |
+| M2-alone (Qwen2.5-Math-1.5B) | 65.0% | **92.0%** |
+| **ADA (M1 + M2, learned orchestration)** | 72.5% | **82.5%** |
+| ADA vs M1-alone | +22.5% | **+37.5%** |
+| ADA vs M2-alone | +7.5% | **−9.5%** |
 
-**ADA vs M1-alone: +22.5%.** The learned orchestrator (route → M2 solves → synthesis
-folds the answer into M1's generation) lifts the language generalist well past itself,
-and edges the logic specialist too — the architecture earns its complexity.
+**Two true things:**
+1. **ADA decisively beats the generalist M1 (+37.5%)** — combining frozen specialists
+   through the learned orchestrator works.
+2. **ADA loses to the specialist M2 (−9.5%) on this pure-math task** — squeezing M2's
+   exact answer through the K=16 shared-token bottleneck → soft-prompts → M1 is lossy
+   (~10 pts). A trivial tool-agent that returns M2's text would match ~92% and beat ADA.
+
+**Interpretation:** GSM8K is a *single-specialist* task, so "route and return the
+specialist" is the right baseline and ADA's blending overhead isn't worth it here.
+ADA's distinctive value is **composite** tasks needing language *and* logic together
+(neither specialist alone suffices) — **not yet demonstrated**. The K=16 bottleneck
+cost (flagged day one) is now quantified at ~10 pts.
 
 ## Component results
 
