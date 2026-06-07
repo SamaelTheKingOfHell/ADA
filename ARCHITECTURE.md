@@ -7,11 +7,13 @@
 > document, the implementation is wrong. Update this file *before* changing the
 > architecture, not after.
 
-ADA is a modular cognitive system: a small set of **frozen specialist models**
-coordinated by a **lightweight orchestrator** over a **shared, sequence-valued
-representation**, deployed on **RTX hardware via a compiled runtime**, and backed
-by the **Imperial Memory Fabric** for knowledge. It is the ground-up rebuild of
-the SMAI prototype — same skeleton, fixed connections, efficient runtime.
+ADA is an **advanced modular brain — not a router with models behind it.** A small set of
+**frozen specialist models** (language, logic, knowledge) are brought together by an
+**executive orchestrator (the PM)** — a *token-assembler* that releases the final answer by
+**copying exact symbols** straight from the specialists and **weaving in language** from M1,
+using their power **as one**. They share **one representation format** (the PM-token space).
+Deployed on **RTX via a compiled runtime**; knowledge lives in the external **Imperial
+Memory Fabric**. Ground-up rebuild of the SMAI prototype.
 
 ---
 
@@ -101,29 +103,30 @@ runtime. No hand-rolled inference engine; no training in C++.
 
 ---
 
-## 4. End-to-End Flow
+## 4. End-to-End Flow — the PM *assembles* the output
 
 ```
 [Query PT-BR]
-     │  M1(encode) → TM1 → shared tokens
+     │  M1(encode/language) → TM1 ─┐
+     │  M2(solve/logic)     → TM2 ─┼─► shared tokens   (ONE format)
+     │  ICE(recall)                ─┘   (+ retrieved facts)
      ▼
-    PM ── routes: M1 / M2 / M1+M2 / +ICE ; decides IF/WHAT to recall (memory controller)
-     │
-     ├─ (logic)      PM → TM2 → M2 → TM2 → shared tokens
-     ├─ (knowledge)  PM → ICE query → Imperial Memory Fabric (Letta + Graphiti)
-     │                                  → retrieved TEXT + graph facts
+ ┌──────────────────────────────────────────────────────────────┐
+ │  PM — EXECUTIVE TOKEN-ASSEMBLER  (the prefrontal cortex)      │
+ │  Releases the final answer token by token. For each position │
+ │  it decides SOURCE and ORDER:                                │
+ │    • exact symbols (numbers, code, precise facts) are COPIED  │
+ │      straight from the specialist that produced them          │
+ │    • fluent language is drawn from M1                         │
+ │  It does NOT regenerate the answer — it conducts.            │
+ └──────────────────────────────────────────────────────────────┘
      ▼
-    PM — SYNTHESIS: assemble shared tokens (+ retrieved text) into an
-                    ordered instruction sequence
-     │  TM1(shared → M1 input embeddings as soft prompt)
-     ▼
-   M1 — generates final PT-BR response (retrieved ICE text injected into context)
-     ▼
-[Response PT-BR]
+[Response PT-BR]   — assembled, not re-derived
 ```
 
-The orchestrator decides **what goes where**; M1 produces the **ordered tokens**
-during generation. The conductor doesn't play the violin.
+The PM is **not a router that hands a hint to M1.** It is the executive that *produces*
+the answer by conducting the specialists' token streams — **copying** the reasoner's exact
+result and weaving in the language model's phrasing, in the right order. Their power, as one.
 
 ---
 
@@ -135,26 +138,44 @@ during generation. The conductor doesn't play the violin.
   and re-projected to a specialist's input space for generation.
 - Trained so **meaning aligns across modalities** — the property that makes the
   space a real lingua franca and specialists swappable.
-- Carries routing metadata (`source`, `type`, `confidence`) alongside content. The
-  PM may read content for **synthesis** (it must, to combine) but routes mostly on
-  metadata.
+- Carries metadata (`source`, `type`, `confidence`) alongside content. The PM reads the
+  **content** to assemble — it copies exact tokens and orders the output; selection and
+  ordering use the metadata.
 
 ---
 
-## 6. The Orchestrator (PM)
+## 6. The Orchestrator (PM) — executive token-assembler, NOT a router
 
-Three learned competences, cleanly separated:
+> ADA is not a simple router with a couple of models behind it. It is an **advanced
+> modular brain**, and the PM is its **executive function** — the prefrontal cortex that
+> brings the specialists together and uses their power **as one**.
 
-- **Routing** — classify query → `M1` / `M2` / `M1+M2` / `ICE` / `NONE`.
-- **Synthesis** — combine sequence-valued specialist outputs + retrieved knowledge
-  into an ordered instruction sequence conditioning M1's generation. *Assembly, not
-  averaging.* The keystone.
-- **Memory control** — decide *whether* to recall, *what* to query, and *how* to
-  fold results in. Per **MemFactory / Memory-R1 (arxiv 2603.29493)**, train this
-  controller with **GRPO (RL)** against decoded-answer reward — not SMAI's
-  supervised cosine.
+The PM does **not** compute language (M1's faculty) or logic (M2's faculty). Its job is to
+**assemble the output**: release the final token sequence, deciding for each position both
+the **source** and the **order**.
 
-The PM never generates PT-BR text or performs logic itself.
+Its faculties:
+
+- **Select & sequence.** Decide which specialists a query needs and in what order to
+  engage them. (Routing is a *step* here, never the product.)
+- **Copy-assemble — THE KEYSTONE.** Emit the answer token by token: **copy exact symbols**
+  (numbers, code, precise facts) *directly* from the specialist that produced them, and
+  **draw fluent language** from M1, interleaved in the correct order. Exact information is
+  **placed, never re-derived** — that is what preserves it.
+- **Memory control.** Decide whether/what to recall (ICE) and fold facts into the assembly.
+  Trained with **GRPO** (MemFactory / Memory-R1) against decoded-answer reward.
+
+The PM operates in the unified **PM-token format** (one format); what it *releases* is the
+final ordered sequence, sourced from the specialists and decoded to text.
+
+> **Why an assembler, not a conditioner (a correction of record).** The first build made
+> the PM produce a soft-prompt *hint* and let **M1 regenerate** the whole answer. That
+> loses exact symbols: M2 solved GSM8K at **92%**, but the regenerated pipeline scored
+> **75%** — the number was smeared through a continuous bottleneck and a weak-at-math M1
+> had to *guess* it. Widening the bottleneck (K=16→48) did not help; the medium, not the
+> space, was the problem. A token-assembler with a **copy path** removes it: the exact
+> result flows straight from the specialist into the output; M1 supplies only language. M1
+> never needs to be a generalist, and the thesis stays intact. (See RESULTS.md.)
 
 ---
 
@@ -237,6 +258,12 @@ Each gate validated on decoded output before the next stage.
 - Specialists = **distilled** (Minitron / ModelOpt), teacher **Nemotron Nano 2**.
 - Memory controller trained with **GRPO**.
 
+**Active build — the keystone:**
+- **PM token-assembler with a copy path** — replace the soft-prompt-conditioner generation
+  path (which loses exact symbols: M2 92% → ADA 75%) with an executive that **copies** exact
+  tokens from specialists and **sources language** from M1, releasing the ordered sequence.
+  This is the core idea; everything else serves it. See §6.
+
 **Open:**
 - ~~M1's PT-BR base~~ → **resolved: Qwen3-4B** (best open PT-BR at 4B, Apache-2.0;
   PT-BR fine-tune on the SMAI corpus). Fallbacks: GAIA (Gemma-3-4B-PT), Tucano-2.
@@ -250,4 +277,5 @@ Each gate validated on decoded output before the next stage.
 
 ---
 
-*ADA — clean rebuild. Spec v0.3 — RTX 5070 Ti / NVFP4 deployment profile.*
+*ADA — Spec v0.4 — the PM is an executive **token-assembler with a copy path** (not a
+router); an advanced modular brain. Supersedes the soft-prompt-conditioner build.*
