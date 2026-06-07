@@ -49,6 +49,7 @@ def main() -> None:
     ap.add_argument("--tm2", default="models/adapters/tm2.pt")
     ap.add_argument("--data", default="data/m2_logic_eval.jsonl")
     ap.add_argument("--n", type=int, default=40)
+    ap.add_argument("--max-new-tokens", type=int, default=512)
     args = ap.parse_args()
 
     from ada.specialists import M1LanguageSpecialist, M2LogicSpecialist
@@ -73,7 +74,7 @@ def main() -> None:
             [{"role": "user", "content": q}], tokenize=False, add_generation_prompt=True)
         ids = m2.tokenizer(t, return_tensors="pt").to(dev)
         with torch.no_grad():
-            o = m2.model.generate(**ids, max_new_tokens=320, do_sample=False)
+            o = m2.model.generate(**ids, max_new_tokens=args.max_new_tokens, do_sample=False)
         return m2.tokenizer.decode(o[0][ids["input_ids"].shape[1]:], skip_special_tokens=True)
 
     @torch.no_grad()
@@ -82,12 +83,12 @@ def main() -> None:
         h2, a2 = m2.encode([sol]); m2_tok = tm2.encode(h2.float(), a2)
         h1, a1 = m1.encode([q]); q_tok = tm1.encode(h1.float(), a1)
         soft = tm1.decode(pm.synthesize(q_tok, m2_tok)).to(torch.bfloat16)
-        return m1.generate_with_prefix(soft, m1.build_prompt(q), max_new_tokens=320)
+        return m1.generate_with_prefix(soft, m1.build_prompt(q), max_new_tokens=args.max_new_tokens)
 
     acc = {"M1-alone": 0, "M2-alone": 0, "ADA (M1+M2)": 0}
     for r in rows:
         g = gold(r["output"])
-        if pred(m1.generate(m1.build_prompt(r["input"]), max_new_tokens=320)) == g:
+        if pred(m1.generate(m1.build_prompt(r["input"]), max_new_tokens=args.max_new_tokens)) == g:
             acc["M1-alone"] += 1
         if pred(m2_solve(r["input"])) == g:
             acc["M2-alone"] += 1
