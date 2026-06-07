@@ -2,7 +2,9 @@
 
 > **CONFIDENTIAL — Imperial Trade Secret.** Private asset. No public remotes.
 
-> Modular cognitive architecture — a clean rebuild.
+> **Intelligence as coordination, not scale.** Cognition decoupled from knowledge and
+> logic — small models that learn *how to use* information, with logic and knowledge
+> externalized into modular, swappable parts. See [OBJECTIVE.md](OBJECTIVE.md).
 
 Frozen language (**M1**) and logic (**M2**) specialists, coordinated by a
 lightweight orchestrator (**PM**) over a **shared, sequence-valued** representation,
