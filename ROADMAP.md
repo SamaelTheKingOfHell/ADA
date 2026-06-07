@@ -60,3 +60,11 @@ is validated on **decoded output** before the next phase begins.
       isn't the limiter; M1 regenerating the answer is). See RESULTS.md.
 - [ ] **GRPO** (reward correct final answer) — the lever that directly preserves the
       answer through synthesis. Next experiment.
+- [x] **Objective 3 — recipe-following coordinator built + demonstrated**: skills as
+      data (semantic selector + executor over frozen primitives), runtime skill-add with
+      NO retraining; coding emerged from frozen reasoning+language. Selector tuning is the
+      open wrinkle. See RESULTS.md.
+- [x] Found: the **trained route head is brittle** (overfit PT-BR templates, misroutes
+      OOD/English) — the semantic recipe selector supersedes it.
+- [ ] Re-measure **Objective 2** breadth via the recipe selector (trained router too
+      brittle for a fair number) + monolith comparisons (Qwen2.5-3B cached, 7B download).

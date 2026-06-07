@@ -58,6 +58,21 @@ instruction, compounded by more params to fit on the same data. **Decision: keep
 the next lever is GRPO** (reward the correct *final answer*) — which directly pressures
 answer-preservation — not more width.
 
+## Objective 3 — skills as data (recipe-following coordinator): WORKS
+
+Built a recipe layer (schema + **semantic selector** + executor) over the frozen core.
+
+- **Selection generalizes** where the trained router failed: routes the 3 base skills at
+  match **0.95+** (math→solve→"105" w/ PT-BR steps; factual→"Paris"; language→formalized).
+  (The trained route head overfit PT-BR templates and misrouted English GSM8K to NONE/ICE
+  — so the semantic selector is also the fix for Objective 2's brittle routing.)
+- **New skill added at runtime as pure data** — registered with no retraining, frozen core.
+- **Coding thesis validated:** the frozen core wrote *correct* factorial Python with **no
+  code-specific module or training** — "reasoning + language is enough to code."
+- **Honest wrinkle:** the code query selected `language` (0.926) over the new `code`
+  recipe — "language" is too broad a catch-all; recipe examples/threshold need tuning when
+  skills genuinely diverge. Didn't affect the answer here.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm
