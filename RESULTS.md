@@ -104,11 +104,20 @@ are **copied** from the specialist instead of regenerated.
   *exactly*. **The copy is lossless** — zero points lost — where the soft-prompt synthesis
   bled ~17 pts (M2 92% → ADA 75%). Empirical proof the corrected architecture is right:
   copy the exact answer, don't re-derive it.
-- Implication: with copy, ADA's accuracy ceiling = the specialist's accuracy. Wiring the
-  assembler into the pipeline should **unblock Objective 2** (ADA's math = M2's, beating
-  the small monolith it previously tied).
-- Next: the **learned copy-gate** (weave exact tokens fluidly mid-sentence, not just
-  append) + wire into the recipe executor.
+- **Wired into the pipeline — Objective 2 UNBLOCKED (N=20 breadth):**
+
+  | | MATH | LANG F1 |
+  |---|---|---|
+  | ADA (synthesis, before) | 75% | 0.330 |
+  | **ADA (COPY, now)** | **90%** | **0.369** |
+  | Qwen2.5-3B monolith | 80% | 0.285 |
+
+  ADA's math recovered 75→90% (≈ M2's accuracy, lossless) and ADA now **beats the 3B
+  monolith on both axes** — where the synthesis left it tied-or-worse. The compound system
+  delivers specialist math + strong language at routed compute, on 16 GB. (N=20; confirm at
+  larger N + a 7B monolith.)
+- Next: the **learned copy-gate** (weave exact tokens fluidly mid-sentence, not just append
+  "Resposta: X").
 
 ## Honest caveats
 

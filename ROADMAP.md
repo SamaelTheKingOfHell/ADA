@@ -70,5 +70,9 @@ is validated on **decoded output** before the next phase begins.
       math → math_explained) but **NO cost-win** — ADA ties a *smaller* 3B monolith on
       math (75 vs 80) while costing more; M2 92% → ADA 75% (lossy merge). Obj 2 is
       **blocked by the synthesis bottleneck**, not routing.
-- [ ] **GRPO (answer-preservation) is the critical path** — it unblocks BOTH the math
-      gap AND Objective 2. Routing solved, width ruled out; the merge is the wall.
+- [x] **Merge fixed by the copy-assembler (not GRPO):** the PM now COPIES exact tokens
+      from the specialist (ARCHITECTURE v0.4 §6) instead of regenerating. Lossless
+      (copy == M2 exactly). Wired in → **Objective 2 UNBLOCKED**: ADA math 75→90%, now
+      beats the 3B monolith on math + language (N=20). See RESULTS.md.
+- [ ] Confirm at larger N + vs a 7B monolith; build the **learned copy-gate** (weave
+      exact tokens mid-sentence, not just append).
