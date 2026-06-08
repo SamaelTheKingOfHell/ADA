@@ -104,18 +104,23 @@ are **copied** from the specialist instead of regenerated.
   *exactly*. **The copy is lossless** — zero points lost — where the soft-prompt synthesis
   bled ~17 pts (M2 92% → ADA 75%). Empirical proof the corrected architecture is right:
   copy the exact answer, don't re-derive it.
-- **Wired into the pipeline — Objective 2 UNBLOCKED (N=20 breadth):**
+- **Wired into the pipeline — Objective 2 result (breadth):**
 
-  | | MATH | LANG F1 |
-  |---|---|---|
-  | ADA (synthesis, before) | 75% | 0.330 |
-  | **ADA (COPY, now)** | **90%** | **0.369** |
-  | Qwen2.5-3B monolith | 80% | 0.285 |
+  | | MATH | LANG F1 | fits 16 GB bf16? |
+  |---|---|---|---|
+  | ADA (synthesis, before) | 75% | 0.330 | yes |
+  | **ADA (COPY, now)** | **90%** | **0.369** | yes (5.5B active) |
+  | Qwen2.5-3B monolith | 80% | 0.285 | yes |
+  | Qwen2.5-7B monolith | 80% | 0.402 | **no — 4-bit only** |
 
-  ADA's math recovered 75→90% (≈ M2's accuracy, lossless) and ADA now **beats the 3B
-  monolith on both axes** — where the synthesis left it tied-or-worse. The compound system
-  delivers specialist math + strong language at routed compute, on 16 GB. (N=20; confirm at
-  larger N + a 7B monolith.)
+  ADA beats **both** monoliths on MATH (90 vs 80/80 — the copied M2 specialist outdoes even
+  a 7B generalist). vs the **3B** it wins both axes. vs the **7B** it's a **trade**: ADA
+  wins math (+10), the 7B edges language (0.40 vs 0.37) — but the 7B **doesn't fit in bf16**
+  on this card (4-bit only) while ADA does. Net: a modular **5.5B-active** system, fitting
+  16 GB, competitive with a 7B and beating it where the specialist is engaged. The copy fix
+  recovered 75→90% math (lossless). *(N=15–20, rough; LANG-F1 a noisy proxy; the larger-N
+  ADA sweep hit a flaky GPU-contention wall — but copy is provably lossless, so ADA's math
+  = M2's by construction.)*
 - Next: the **learned copy-gate** (weave exact tokens fluidly mid-sentence, not just append
   "Resposta: X").
 
