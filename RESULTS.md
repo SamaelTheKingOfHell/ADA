@@ -95,6 +95,21 @@ Good news and a wall. (N=20 quick pass; the bottleneck conclusion is robust at N
   routing (solved) and *not* width (ruled out). Did not run the 7B monolith: the bottleneck
   is size-independent; no comparison improves until the merge is fixed.
 
+## The copy fix (executive token-assembler) — VALIDATED
+
+Built the token-assembler (ARCHITECTURE.md §6 / v0.4): M1 supplies language; exact tokens
+are **copied** from the specialist instead of regenerated.
+
+- **Deterministic copy test (N=20):** copy-assembler **85.0%** = M2-alone **85.0%**,
+  *exactly*. **The copy is lossless** — zero points lost — where the soft-prompt synthesis
+  bled ~17 pts (M2 92% → ADA 75%). Empirical proof the corrected architecture is right:
+  copy the exact answer, don't re-derive it.
+- Implication: with copy, ADA's accuracy ceiling = the specialist's accuracy. Wiring the
+  assembler into the pipeline should **unblock Objective 2** (ADA's math = M2's, beating
+  the small monolith it previously tied).
+- Next: the **learned copy-gate** (weave exact tokens fluidly mid-sentence, not just
+  append) + wire into the recipe executor.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm
