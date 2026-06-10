@@ -176,6 +176,47 @@ growing) measured together on a live store.
 - Ops note: gateway extraction is slow (~20 s/LLM call ⇒ minutes/episode) — batch
   facts per episode; client read-timeout must be generous (the 20 s default dies).
 
+## Study-then-test — can ICE lift her potential? (the paradigm test)
+
+The sharpest form of the thesis: **a frozen model cannot be made better at a subject it
+doesn't know — unless its crystallized knowledge is external.** We teach ADA a *novel*
+subject (unknowable to any pretrained model) into ICE, then test the **same frozen core**
+before vs after. The monolith control can't study at all.
+
+| subject (novel — in no training data) | ADA **before** study | ADA **after** study | monolith (can't study) |
+|---|---|---|---|
+| Coding — fictional "Aether SDK" (solver M1) | 0/6 = 0% | **3/6 = 50%** | 0/6 = 0% |
+| Math — invented operators (solver M2) | 0/6 = 0% | **6/6 = 100%** | 0/6 = 0% |
+
+- **The same frozen weights improve purely by studying.** This is **Gc growth**
+  (knowledge), not Gf (reasoning) — the human pattern exactly: you don't get smarter for
+  the test, you learn the material. Math is M2 **reasoning over** the retrieved rule
+  (computing `(A*B)+A`), not symbol echo — the full Gf-over-Gc loop.
+- **Novel subjects isolate the gain to ICE.** The base *cannot* have memorized them; the
+  monolith confabulates (`connectToRealm`; `5 STAR 5 → 25`, i.e. plain multiply). No
+  monolith size helps — same knockout as the knowledge axis.
+
+**Architectural finding — ICE needs two stores, by knowledge *kind*:**
+- **Facts / named symbols → graph** (Graphiti). The knowledge axis (80%) and coding API
+  *names* (`aether.bind`, `AetherFault`) live here.
+- **Procedures / formulas / recipes → verbatim passages** (new `ada/ice/passage_store.py`).
+  Graphiti's entity-extraction **drops a formula**: `A STAR B = (A*B)+A` was stored as
+  *"imperial-math has-operator STAR"* — definition gone — so math via the graph scored
+  **0/6**, even though M2 applies the rule perfectly when it arrives verbatim (inline
+  diagnostic **6/6**). Adding the passage path → math **0→100%** through ICE. This is
+  **Objective 3 made literal**: a skill/recipe is procedural and *cannot* be graph triples.
+
+**Honest caveats:**
+- Coding 50%, not higher: the 3 misses are M1 falling back to its **parametric prior**
+  (`run()`, `result.get()`) *despite* recall being on — the same grounding gap as the
+  knowledge axis. Fix = the copy-doctrine (copy retrieved symbols; abstain when recall is
+  empty), and likely the verbatim passage path for code too.
+- **Delivery modality matters:** raw PT-BR shoved into the English math specialist garbled
+  it (0/6) until delivered in M2's modality — in the full pipeline that translation is
+  M1/the adapter's job, not a free lunch.
+- Small N (6/subject), span-match scoring, novel toy subjects — a **controlled proof of
+  mechanism**, not a broad benchmark.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm

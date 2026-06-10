@@ -78,3 +78,14 @@ is validated on **decoded output** before the next phase begins.
       beats the 3B monolith on math + language (N=20). See RESULTS.md.
 - [ ] Confirm at larger N + vs a 7B monolith; build the **learned copy-gate** (weave
       exact tokens mid-sentence, not just append).
+- [x] **Knowledge axis (ICE live, crystallized intelligence):** 10 private post-cutoff
+      facts seeded into ADA's ISOLATED Graphiti (`:8004`) → ADA recall→M1 **8/10** vs
+      7B monolith **0/10** (confabulates). No monolith size helps. See RESULTS.md.
+- [x] **Study-then-test (the paradigm test):** taught ADA two NOVEL subjects via ICE,
+      same frozen core before/after → coding **0→50%** (Aether SDK), math **0→100%**
+      (invented operators, M2 reasoning over the rule); monolith **0** (can't study).
+      Found ICE needs two stores: facts→graph, procedures→**verbatim passages**
+      (`ada/ice/passage_store.py`) — Graphiti drops formulas. See RESULTS.md.
+- [ ] Grounding fix: extend the **copy-doctrine to recalled facts** (copy retrieved
+      symbols; abstain on empty recall) — closes coding's 3 prior-fallback misses — and a
+      **write-verify curator** (probe after ingest; re-seed drops).
