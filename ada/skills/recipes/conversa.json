@@ -1,0 +1,16 @@
+{
+  "name": "conversa",
+  "trigger": "a greeting, casual conversation, or small talk — no task to perform",
+  "examples": [
+    "Oi ADA, tudo bem?",
+    "Olá! Bom dia.",
+    "Hello ada",
+    "Hi, how are you?",
+    "Quem é você?",
+    "Obrigado pela ajuda!",
+    "tchau, até amanhã"
+  ],
+  "plan": ["answer"],
+  "style": "Você é a ADA. Responda de forma breve, calorosa e natural em português. Não invente tarefas nem cálculos; apenas converse.",
+  "knowledge_hint": ""
+}

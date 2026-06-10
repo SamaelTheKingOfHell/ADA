@@ -31,11 +31,14 @@ def make_m1_embedder(m1):
 
 
 class SkillRegistry:
+    # margin calibrated 2026-06-10: decisive routes measured ≥ 0.044; misroutes
+    # and junk sat below ~0.036. 0.02 only catches true near-ties.
     def __init__(self, recipes: list[Recipe], embed_fn, threshold: float = 0.0,
-                 default: str = "language") -> None:
+                 margin: float = 0.02, default: str = "conversa") -> None:
         self.recipes = recipes
         self.embed = embed_fn
-        self.threshold = threshold
+        self.threshold = threshold   # absolute floor: best below this → default
+        self.margin = margin         # flat spread: best − runner-up below this → default
         self.default = default
         self._embs = [embed_fn(r.examples or [r.trigger]) for r in recipes]
 
@@ -53,12 +56,24 @@ class SkillRegistry:
         self.recipes.append(recipe)
         self._embs.append(self.embed(recipe.examples or [recipe.trigger]))
 
-    def select(self, query: str) -> tuple[Recipe, float]:
+    def scores(self, query: str) -> list[tuple[str, float]]:
+        """Every recipe's similarity to the query, best first."""
         q = self.embed([query])
-        sims = [float(F.cosine_similarity(q, e, dim=-1)) for e in self._embs]
-        best = max(range(len(sims)), key=lambda i: sims[i])
-        if sims[best] < self.threshold:
+        sims = [(r.name, float(F.cosine_similarity(q, e, dim=-1)))
+                for r, e in zip(self.recipes, self._embs)]
+        return sorted(sims, key=lambda x: -x[1])
+
+    def select(self, query: str) -> tuple[Recipe, float]:
+        ranked = self.scores(query)
+        name, best = ranked[0]
+        top = next(r for r in self.recipes if r.name == name)
+        # a flat scoreboard means the embedder can't really tell — that's fine for
+        # gentle recipes (recall/answer), but never force the solve+copy machinery
+        # onto an ambiguous query (the "Hello ada" → math template failure)
+        flat = len(ranked) > 1 and (best - ranked[1][1]) < self.margin
+        risky = flat and "solve" in top.plan
+        if (best < self.threshold or risky) and name != self.default:
             for r in self.recipes:
                 if r.name == self.default:
-                    return r, sims[best]
-        return self.recipes[best], sims[best]
+                    return r, best
+        return top, best

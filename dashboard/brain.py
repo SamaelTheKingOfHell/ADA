@@ -140,16 +140,20 @@ class Brain:
         dl.apply_edit(d, int(index), output)
         return d.view()
 
+    def route(self, text: str) -> dict:
+        """Light probe: the routing decision only — no generation, no episode written."""
+        reg = self._ensure().registry
+        scores = [[n, round(s, 3)] for n, s in reg.scores(text)]
+        recipe, score = reg.select(text)
+        return {"selected": recipe.name, "score": round(score, 3),
+                "plan": recipe.plan, "all_scores": scores,
+                "fallback": recipe.name != scores[0][0]}
+
     def chat(self, text: str, max_new_tokens: int = 256) -> dict:
         orch = self._ensure()
         reg = orch.registry
         # every recipe's semantic score — the routing decision, made visible
-        q = reg.embed([text])
-        import torch.nn.functional as F
-        scores = sorted(
-            ([r.name, round(float(F.cosine_similarity(q, e, dim=-1)), 3)]
-             for r, e in zip(reg.recipes, reg._embs)),
-            key=lambda x: x[1], reverse=True)
+        scores = [[n, round(s, 3)] for n, s in reg.scores(text)]
         recipe, score = reg.select(text)
 
         trace: dict = {}

@@ -5,7 +5,8 @@
     "Reescreva esta frase de forma mais formal.",
     "Traduza para o inglês: bom dia.",
     "Resuma o texto a seguir em uma frase.",
-    "Corrija a gramática desta frase."
+    "Corrija a gramática desta frase.",
+    "Translate to Portuguese: good morning."
   ],
   "plan": ["answer"],
   "style": "",

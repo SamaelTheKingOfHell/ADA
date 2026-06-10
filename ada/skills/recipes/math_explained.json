@@ -5,7 +5,9 @@
     "Quanto é 47 mais 58?",
     "Se João tem o dobro da idade de Maria e Maria tem 15 anos, qual a idade de João?",
     "Resolva: 12 vezes 8 menos 5.",
-    "Um trem percorre 240 km em 3 horas. Qual a velocidade média?"
+    "Um trem percorre 240 km em 3 horas. Qual a velocidade média?",
+    "What is 23 plus 49?",
+    "If a car travels 120 km in 2 hours, what is its average speed?"
   ],
   "plan": ["solve", "answer"],
   "style": "Explique o raciocínio passo a passo em português e dê a resposta final.",

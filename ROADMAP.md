@@ -66,6 +66,12 @@ is validated on **decoded output** before the next phase begins.
       data (semantic selector + executor over frozen primitives), runtime skill-add with
       NO retraining; coding emerged from frozen reasoning+language. Selector tuning is the
       open wrinkle. See RESULTS.md.
+- [x] **Selector wrinkle FIXED (console field bug)**: "Hello ada" routed to
+      math_explained (flat 0.60/0.59/0.56 board, no smalltalk option) → M2 chatted, copy
+      doctrine copied nonsense, template forced "resposta final: 5". Fix: `conversa`
+      recipe (M1-only) + EN examples in every recipe (language ≠ routing feature) +
+      near-tie guard (flat board never forces a solve recipe). Calibrated on a 16-query
+      battery via the new `/api/route` probe: 16/16 sensible, live-verified.
 - [x] Found: the **trained route head is brittle** (overfit PT-BR templates, misroutes
       OOD/English) — the semantic recipe selector supersedes it.
 - [x] Re-measured **Objective 2** via the selector: **routing FIXED** (20/20 English

@@ -5,7 +5,8 @@
     "Qual é a capital da França?",
     "Quem foi Santos Dumont?",
     "Em que ano o homem chegou à Lua?",
-    "Qual é a moeda do Japão?"
+    "Qual é a moeda do Japão?",
+    "What is the capital of Japan?"
   ],
   "plan": ["recall", "answer"],
   "style": "Responda de forma direta em português, usando o conhecimento recuperado.",
