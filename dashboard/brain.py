@@ -85,6 +85,45 @@ class Brain:
             self._orch.executor.p.memory = self._mem
         return self._orch
 
+    def _ensure_deliberator(self):
+        if getattr(self, "_delib", None) is None:
+            from ada.executive import Deliberator
+            self._delib = Deliberator(self._ensure().p)
+            self._think: dict[str, object] = {}
+        return self._delib
+
+    # ── manual thinking mode (MIND.md §F) ────────────────────────────
+    def think_start(self, text: str) -> dict:
+        dl = self._ensure_deliberator()
+        d = dl.start(text.strip())
+        self._think[d.tid] = d
+        return d.view()
+
+    def think_step(self, tid: str) -> dict:
+        dl = self._ensure_deliberator()
+        d = self._think.get(tid)
+        if d is None:
+            return {"error": "unknown deliberation"}
+        dl.run_next(d)
+        if d.done:   # she observes the deliberation; corrections are feedback
+            self._mem.observe(
+                who="commander", said=d.query, my_answer=d.state["final"],
+                skill=f"think:{d.strategy}", my_confidence=d.state["confidence"])
+            if d.state["edits"]:
+                self._mem.episodes.record(
+                    who="commander", said=f"[manual thinking: corrigiu "
+                    f"{len(d.state['edits'])} passo(s) em '{d.query[:60]}']",
+                    feedback="step-correction", skill=f"think:{d.strategy}")
+        return d.view()
+
+    def think_edit(self, tid: str, index: int, output: str) -> dict:
+        dl = self._ensure_deliberator()
+        d = self._think.get(tid)
+        if d is None:
+            return {"error": "unknown deliberation"}
+        dl.apply_edit(d, int(index), output)
+        return d.view()
+
     def chat(self, text: str, max_new_tokens: int = 256) -> dict:
         orch = self._ensure()
         reg = orch.registry

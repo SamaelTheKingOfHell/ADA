@@ -1,0 +1,35 @@
+{
+  "name": "investigar",
+  "description": "Decompose-and-verify for multi-part questions.",
+  "examples": [
+    "compare",
+    "explique por que",
+    "analise",
+    "o que acontece se",
+    "qual a relação entre",
+    "why does",
+    "explain"
+  ],
+  "steps": [
+    {
+      "op": "decompose",
+      "note": "listar as subperguntas necessárias"
+    },
+    {
+      "op": "recall",
+      "note": "buscar evidências para a pergunta e subperguntas"
+    },
+    {
+      "op": "draft",
+      "note": "redigir resposta integrando as evidências"
+    },
+    {
+      "op": "critique",
+      "note": "verificar grounding de cada símbolo exato"
+    },
+    {
+      "op": "assemble",
+      "note": "resposta final, com a confiança devida"
+    }
+  ]
+}

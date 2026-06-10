@@ -41,11 +41,18 @@ The server asserts `ice.use_gateway == false` and talks only to ADA's own ICE
 (`:8004`, the in-repo passage store + Kuzu graph). It never reads or writes the Empire's
 shared memory. See [../DEPLOY.md](../DEPLOY.md).
 
-## Notes / next
+## Manual thinking mode (🧭)
 
-- **Manual thinking** (planned): a step-through mode that pauses on each brain step
-  (route → recall → logic) so you can correct or guide it before she finalizes —
-  "teaching her to think," not just what to know.
-- Teaching currently writes to the **passage store** (instant, verbatim). Promotion into
-  the Graphiti graph (entity extraction) is a separate, slow curator step — off the live
-  path on purpose.
+Check **🧭 manual** next to Send. Her deliberation appears in the right panel as steps
+(decompose → recall → solve → draft → critique → assemble) that *you* advance one at a
+time. Recall and draft steps are editable — correct the evidence or the draft and the
+rest of her thinking uses your correction; corrections are recorded in her autobiography.
+The **critique** step is the mechanical symbol-grounding check: any exact symbol (number,
+identifier) not present in her evidence forces a stricter re-draft, then an honest
+"não sei" if it still can't be grounded.
+
+## Notes
+
+- Teaching writes to the **belief store** (instant, verbatim, write-verified). Promotion
+  into the Graphiti graph (entity extraction) is a separate, slow curator step — off the
+  live path on purpose (MIND.md Phase 4, "sleep").

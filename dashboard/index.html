@@ -96,6 +96,8 @@
         <button class="mic" id="mic" title="Speak" onclick="toggleMic()">🎙️</button>
         <textarea id="input" placeholder="Type, or tap the mic to speak…"
           onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submit()}"></textarea>
+        <label class="pill" style="display:flex;align-items:center;gap:5px;cursor:pointer" title="Step-through her thinking; correct any step">
+          <input type="checkbox" id="manualThink" style="accent-color:var(--acc)">🧭 manual</label>
         <button class="send" onclick="submit()">Send</button>
       </div>
     </div>
@@ -170,6 +172,7 @@ async function submit(){
   const text = $('#input').value.trim(); if(!text) return;
   $('#input').value='';
   if(mode==='teach') return teach(text);
+  if($('#manualThink').checked) return thinkStart(text);
   bubble('me', `<div class="who">you</div>${esc(text)}`);
   const t = bubble('ada', `<div class="who"><b>ADA</b></div><span class="think">thinking…</span>`);
   try{
@@ -250,6 +253,73 @@ async function loadEpisodes(){
       </div>`).join('')
     : `<div class="empty">no episodes yet — talk to her.</div>`;
 }
+/* ── manual thinking mode: step through her reasoning, correct any step ── */
+let thinkTid=null, thinkBubble=null;
+const OPICON={decompose:'🧩',recall:'📚',solve:'🧮',draft:'✍️',critique:'🔍',assemble:'🗣️'};
+
+async function thinkStart(text){
+  bubble('me', `<div class="who">you</div>${esc(text)}`);
+  thinkBubble = bubble('ada', `<div class="who"><b>ADA</b> · 🧭 pensando passo a passo</div><span class="think">aguardando seus comandos no painel direito…</span>`);
+  setRight('brain');
+  const v = await jpost('/api/think/start',{text});
+  if(v.error){ thinkBubble.innerHTML += `<div style="color:var(--bad)">${esc(v.error)}</div>`; return; }
+  thinkTid = v.tid; renderThink(v);
+}
+async function thinkStep(){
+  const v = await jpost('/api/think/step',{tid:thinkTid});
+  if(v.error) return alert(v.error);
+  renderThink(v);
+  if(v.done && thinkBubble){
+    thinkBubble.innerHTML = `<div class="who"><b>ADA</b> · 🧭 ${esc(v.strategy)}${v.confidence!=null?` · conf ${v.confidence}`:''}</div>${esc(v.final)}`;
+    refreshStatus();
+  }
+}
+async function thinkEdit(i){
+  const out = document.querySelector(`#stepedit-${i}`).value;
+  const v = await jpost('/api/think/edit',{tid:thinkTid,index:i,output:out});
+  if(v.error) return alert(v.error);
+  renderThink(v);
+}
+function stepOut(s,i,cur){
+  if(s.status==='pending') return '';
+  let body='';
+  if(s.op==='recall'){
+    const ev=(s.output||[]);
+    body = ev.length? ev.map(x=>`<div class="recall">${esc(x)}</div>`).join('') : `<div class="think">— nada recuperado —</div>`;
+    body += `<textarea id="stepedit-${i}" style="width:100%;height:54px;margin-top:6px" placeholder="corrigir evidências (uma por linha)…">${ev.map(x=>'- '+x.replace(/\s*\(confiança.*$/,'')).join('\n')}</textarea>
+      <button class="speakbtn" onclick="thinkEdit(${i})">salvar correção</button>`;
+  } else if(s.op==='draft'){
+    body = `<textarea id="stepedit-${i}" style="width:100%;height:64px">${esc(s.output||'')}</textarea>
+      <button class="speakbtn" onclick="thinkEdit(${i})">salvar correção</button>`;
+  } else if(s.op==='critique'){
+    const r=s.output||{};
+    body = r.ok? `<div style="color:var(--ok);font-size:12.5px">✓ todos os símbolos exatos estão fundamentados</div>`
+      : `<div style="color:var(--bad);font-size:12.5px">✗ não fundamentado: ${(r.ungrounded_first_pass||r.ungrounded||[]).join(', ')} → ${esc(r.after_retry||'')}</div>`;
+  } else if(Array.isArray(s.output)){
+    body = s.output.map(x=>`<div class="recall" style="border-left-color:var(--acc2)">${esc(x)}</div>`).join('');
+  } else {
+    body = `<div class="mono">${esc(String(s.output||'')).slice(0,500)}</div>`;
+  }
+  return body;
+}
+function renderThink(v){
+  const p = $('#brainPane'); p.innerHTML =
+    `<div class="card"><h3>🧭 deliberação — estratégia <b style="color:var(--acc)">${esc(v.strategy)}</b></h3>
+     <div style="font-size:12.5px;color:var(--dim)">${esc(v.query)}</div></div>`;
+  v.steps.forEach((s,i)=>{
+    const cur = i===v.cursor && !v.done;
+    p.insertAdjacentHTML('beforeend', `<div class="card" style="${cur?'border-color:var(--acc)':''}">
+      <h3>${s.status==='done'?'✓':s.status==='edited'?'✏️':cur?'➡':'·'} ${OPICON[s.op]||''} ${esc(s.op)} <span style="text-transform:none;color:var(--dim)">— ${esc(s.note)}</span></h3>
+      ${stepOut(s,i,cur)}</div>`);
+  });
+  if(!v.done){
+    p.insertAdjacentHTML('beforeend', `<button class="send" style="padding:10px" onclick="thinkStep()">▶ executar próximo passo</button>`);
+  } else {
+    p.insertAdjacentHTML('beforeend', `<div class="card"><h3>✓ concluído${v.edits&&v.edits.length?` — ${v.edits.length} correção(ões) viraram memória`:''}</h3>
+      <div>${esc(v.final)}</div></div>`);
+  }
+}
+
 async function toggleExp(on){ await jpost('/api/experience',{enabled:on}); refreshStatus(); }
 async function wipeExp(){
   if(!confirm('Archive her experience layer (beliefs + autobiography)? This resets her to baby ADA. Nothing is deleted.')) return;

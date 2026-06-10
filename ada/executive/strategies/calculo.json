@@ -1,0 +1,28 @@
+{
+  "name": "calculo",
+  "description": "Computation: recall the rules, let M2 compute, copy the exact result.",
+  "examples": [
+    "quanto é",
+    "calcule",
+    "compute",
+    "resolva",
+    "some",
+    "multiplique",
+    "solve",
+    "how much is"
+  ],
+  "steps": [
+    {
+      "op": "recall",
+      "note": "buscar regras/definições necessárias (ICE)"
+    },
+    {
+      "op": "solve",
+      "note": "M2 calcula raciocinando sobre as regras"
+    },
+    {
+      "op": "assemble",
+      "note": "copiar o resultado exato (copy doctrine) e verbalizar"
+    }
+  ]
+}

@@ -2,8 +2,9 @@
 
 > **CONFIDENTIAL — Imperial Trade Secret.**
 > Design document — approved direction. **Status: Phase 1 (Memory, §A–§D) IMPLEMENTED**
-> (`ada/ice/belief_store.py`, `episodes.py`, `embedder.py`, fabric rewrite; 25/25 tests in
-> `scripts/test_mind_memory.py`). Phases 2–4 (executive, senses, sleep) remain design.
+> (`ada/ice/`: belief_store, episodes, embedder; 25/25 tests) · **Phase 2 (Executive, §F)
+> IMPLEMENTED** (`ada/executive/`: deliberator, symbol-grounding critic, strategies-as-data,
+> manual thinking mode; 24/24 tests). Phases 3–4 (senses, sleep) remain design.
 > Scope: autobiographical memory, calibrated belief, memory hygiene, hybrid retrieval,
 > senses (vision/hearing), and moving *reasoning* into the executive (PM).
 > Source decisions: Commander session 2026-06-10.

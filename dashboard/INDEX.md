@@ -5,9 +5,9 @@ to ADA's isolated components. See [README.md](README.md).
 
 | File | Role |
 |------|------|
-| `server.py` | Stdlib HTTP server: serves the UI + JSON API (`/api/status`, `/api/chat`, `/api/teach`, `/api/memory`). Lazy-loads the brain. |
-| `brain.py` | Introspective wrapper over ADA's pipeline — exposes route scores, ICE recall, M2 solution + copied span; instant teach/memory (no GPU). |
-| `index.html` | Single-page console: chat (+ voice), live brain panel, crystallized-memory browser, teach mode. |
+| `server.py` | Stdlib HTTP server: UI + JSON API (`/api/status`, `/api/chat`, `/api/teach`, `/api/memory`, `/api/episodes`, `/api/experience`, `/api/wipe_experience`, `/api/think/{start,step,edit}`). Lazy-loads the brain. |
+| `brain.py` | Introspective wrapper over ADA's pipeline — route scores, ICE recall + confidence, M2 solution + copied span, observe loop; manual-thinking sessions; instant teach/memory (no GPU). |
+| `index.html` | Single-page console: chat (+ voice), live brain panel, belief browser (layer/confidence/conflict badges), Experience tab (autobiography, sandbox, wipe), teach mode, 🧭 manual thinking stepper. |
 | `README.md` | How to run + compartmentalization. |
 
 **Run:** `python -m dashboard.server --port 8700` → http://127.0.0.1:8700

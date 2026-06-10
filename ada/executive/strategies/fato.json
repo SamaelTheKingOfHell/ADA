@@ -1,0 +1,31 @@
+{
+  "name": "fato",
+  "description": "Direct factual recall: look it up, say it, verify grounding.",
+  "examples": [
+    "qual é",
+    "quem é",
+    "onde fica",
+    "quando foi",
+    "como se chama",
+    "what is",
+    "who is"
+  ],
+  "steps": [
+    {
+      "op": "recall",
+      "note": "buscar crenças relevantes (ICE)"
+    },
+    {
+      "op": "draft",
+      "note": "redigir resposta apoiada nas evidências"
+    },
+    {
+      "op": "critique",
+      "note": "verificar: todo símbolo exato está nas evidências?"
+    },
+    {
+      "op": "assemble",
+      "note": "resposta final, com a confiança devida"
+    }
+  ]
+}

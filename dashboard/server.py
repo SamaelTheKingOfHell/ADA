@@ -85,6 +85,14 @@ def build_handler(brain):
                         bool(self._body().get("enabled", True))))
                 if self.path == "/api/wipe_experience":
                     return self._json(200, brain.wipe_experience())
+                if self.path == "/api/think/start":   # manual thinking mode
+                    return self._json(200, brain.think_start(self._body().get("text", "")))
+                if self.path == "/api/think/step":
+                    return self._json(200, brain.think_step(self._body().get("tid", "")))
+                if self.path == "/api/think/edit":
+                    req = self._body()
+                    return self._json(200, brain.think_edit(
+                        req.get("tid", ""), req.get("index", 0), req.get("output", "")))
                 return self._json(404, {"error": "not found"})
             except Exception as e:  # never crash the console on a bad request
                 return self._json(500, {"error": f"{type(e).__name__}: {e}"})

@@ -97,8 +97,13 @@ is validated on **decoded output** before the next phase begins.
       autobiographical Layer 2 (episodes + on-the-fly distillation + correction
       feedback); wipe/sandbox for baby-vs-experiential A/B; console: Experience tab,
       belief badges, observe trace. `scripts/test_mind_memory.py`.
-- [ ] **M2 — Executive**: deliberation loop in the PM (decompose→gather→test→assemble),
-      reasoning recipes in ICE, manual step-through thinking mode in the console.
+- [x] **M2 — Executive (IMPLEMENTED, 24/24 tests)**: deliberative System-2 loop
+      (`ada/executive/`): decompose→recall→solve→draft→critique→assemble; reasoning
+      strategies as teachable JSON data (fato/calculo/investigar + runtime add); the
+      mechanical **symbol-grounding critic** (ungrounded exact symbols → stricter
+      re-draft → forced honest abstain — the deterministic confabulation fix); **manual
+      thinking mode** in the console (step-through, correct recall/draft mid-thought,
+      corrections become episodes). `scripts/test_executive.py`.
 - [ ] **M3 — Senses**: M4 ears (local ASR → belief confidence), then M3 eyes (small VLM).
 - [ ] **M4 — Sleep**: consolidation/forgetting cycle, L2→L1 promotion, graph curator
       (write-verify on the slow path), GRPO step-tuning.
