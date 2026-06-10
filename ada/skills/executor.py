@@ -31,8 +31,9 @@ class RecipeExecutor:
         self.assembler = TokenAssembler(pipeline.m1)  # copy exact tokens, not regenerate
 
     @torch.no_grad()
-    def run(self, query: str, recipe, max_new_tokens: int = 320) -> dict:
-        knowledge, m2_solution = "", None
+    def run(self, query: str, recipe, max_new_tokens: int = 320,
+            trace: dict | None = None) -> dict:
+        knowledge, m2_solution, copied = "", None, None
 
         if "recall" in recipe.plan:
             knowledge = self.p.memory.as_context(recipe.knowledge_hint or query)
@@ -44,10 +45,13 @@ class RecipeExecutor:
 
         if m2_solution is not None:
             # COPY the specialist's exact result (lossless); M1 supplies the language.
-            answer = self.assembler.assemble_deterministic(
-                prompt, _exact_span(m2_solution), max_new_tokens)
+            copied = _exact_span(m2_solution)
+            answer = self.assembler.assemble_deterministic(prompt, copied, max_new_tokens)
         else:
             answer = self.p.m1.generate(prompt, max_new_tokens=max_new_tokens)
 
+        if trace is not None:  # let the dashboard watch the brain at work
+            trace.update({"knowledge": knowledge, "m2_solution": m2_solution,
+                          "copied_span": copied, "prompt": prompt})
         return {"answer": answer, "skill": recipe.name, "ops": recipe.plan,
                 "used_knowledge": bool(knowledge), "used_m2": m2_solution is not None}

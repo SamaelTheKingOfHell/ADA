@@ -116,23 +116,28 @@ class BM25:
 
 
 # ── HotpotQA loading + pool building ──────────────────────────────────────────
-def _load(n: int, seed: int = 0):
+def _load(n: int, seed: int = 0, reservoir: int = 0):
+    """n scored questions + their paragraphs; plus `reservoir` extra questions whose
+    paragraphs become pure OFF-TOPIC filler (never scored) — to grow the pile past the
+    monolith's window."""
     from datasets import load_dataset
     ds = load_dataset("hotpot_qa", "distractor", split="validation")
     idx = list(range(len(ds)))
-    # deterministic shuffle without Math.random: stride by a coprime offset
     off = 7919
     picked = [idx[(i * off + seed) % len(idx)] for i in range(n)]
     rows = [ds[i] for i in picked]
     questions = []
     paras: dict[str, str] = {}  # title -> text (dedup pool)
     for r in rows:
-        titles = r["context"]["title"]
-        sents = r["context"]["sentences"]
-        for t, ss in zip(titles, sents):
+        for t, ss in zip(r["context"]["title"], r["context"]["sentences"]):
             paras.setdefault(t, "".join(ss).strip())
         gold = list(dict.fromkeys(r["supporting_facts"]["title"]))
         questions.append({"q": r["question"], "a": r["answer"], "gold": gold})
+    if reservoir:  # off-topic filler from disjoint rows
+        for i in range(reservoir):
+            r = ds[idx[((n + i) * off + 1013) % len(idx)]]
+            for t, ss in zip(r["context"]["title"], r["context"]["sentences"]):
+                paras.setdefault(t, "".join(ss).strip())
     return questions, paras
 
 
@@ -162,10 +167,10 @@ def _gen_m1(m1, question: str, context: str, max_new_tokens: int) -> str:
     return m1.generate(m1.build_prompt(instr, context), max_new_tokens=max_new_tokens).strip()
 
 
-def cmd_ada(n: int, topk: int, max_new_tokens: int) -> None:
+def cmd_ada(n: int, topk: int, max_new_tokens: int, reservoir: int = 0) -> None:
     from ada.config import ADAConfig
     from ada.specialists.m1_language import M1LanguageSpecialist
-    questions, paras = _load(n)
+    questions, paras = _load(n, reservoir=reservoir)
     titles = list(paras)
     bm = BM25([_para_text(t, paras[t]) for t in titles])
     cfg = ADAConfig.load("ada.json")
@@ -186,50 +191,76 @@ def cmd_ada(n: int, topk: int, max_new_tokens: int) -> None:
           f"EM {em/k*100:.0f}%  F1 {f1/k*100:.0f}%  | gold-recall {rec/k*100:.0f}%  (N={k})")
 
 
-def cmd_mono(n: int, load: int, model_id: str, bits: int, max_new_tokens: int) -> None:
+def cmd_mono(n: int, load: int, model_id: str, bits: int, max_new_tokens: int,
+             maxctx: int = 6000, reservoir: int = 0, offload: bool = False) -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    questions, paras = _load(n)
+    questions, paras = _load(n, reservoir=reservoir)
     titles = list(paras)
-    kw = {"device_map": {"": 0}}
+    # --offload lets the monolith RUN at high context (CPU/disk spillover) instead of
+    # OOMing — slow, but isolates distraction-decay from the hard VRAM limit.
+    kw = {"max_memory": {0: "12GiB", "cpu": "48GiB"}, "device_map": "auto"} if offload \
+        else {"device_map": {"": 0}}
     if bits == 4:
         from transformers import BitsAndBytesConfig
         kw["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=torch.bfloat16)
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            llm_int8_enable_fp32_cpu_offload=offload)
     else:
         kw["dtype"] = torch.bfloat16
     tok = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForCausalLM.from_pretrained(model_id, **kw)
 
     em = f1 = 0.0
+    gold_kept = 0
+    oom = 0
     for qi, qd in enumerate(questions):
+        gold_survived = True
         if load < 0:
             ctx = ""  # cold / closed-book
         else:
-            # gold paragraphs for THIS question + L off-topic distractors from the pool
+            # gold for THIS question + L off-topic distractors, shuffled together
             others = [t for t in titles if t not in qd["gold"]]
             stride = 104729
             picked = [others[(j * stride + qi) % len(others)] for j in range(min(load, len(others)))]
+            gold_blocks = {_para_text(t, paras[t]) for t in qd["gold"]}
             blocks = [_para_text(t, paras[t]) for t in qd["gold"]] + \
                      [_para_text(t, paras[t]) for t in picked]
-            # shuffle gold among distractors (deterministic interleave)
             order = sorted(range(len(blocks)), key=lambda j: (j * 2654435761) % 1000)
-            ctx = "\n\n".join(blocks[j] for j in order)
+            # greedily fill the window in shuffled order; the rest OVERFLOWS (dropped) —
+            # the realistic overload limit. Gold can fall outside the window.
+            used, sel, kept_gold = 0, [], 0
+            for j in order:
+                b = blocks[j]
+                bt = len(tok(b, add_special_tokens=False)["input_ids"])
+                if used + bt > maxctx:
+                    continue
+                used += bt; sel.append(b)
+                if b in gold_blocks:
+                    kept_gold += 1
+            gold_survived = kept_gold == len(gold_blocks)
+            ctx = "\n\n".join(sel)
+        gold_kept += gold_survived
         user = (f"Context:\n{ctx}\n\nQuestion: {qd['q']}\nAnswer with only the short answer."
                 if ctx else f"Question: {qd['q']}\nAnswer with only the short answer.")
         prompt = tok.apply_chat_template([{"role": "user", "content": user}],
                                          tokenize=False, add_generation_prompt=True)
-        ids = tok(prompt, return_tensors="pt", truncation=True, max_length=30000).to(model.device)
-        out = model.generate(**ids, max_new_tokens=max_new_tokens, do_sample=False)
-        pred = tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+        ids = tok(prompt, return_tensors="pt", truncation=True, max_length=maxctx + 600).to(model.device)
+        try:
+            out = model.generate(**ids, max_new_tokens=max_new_tokens, do_sample=False)
+            pred = tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+        except torch.cuda.OutOfMemoryError:
+            pred = ""; oom += 1; torch.cuda.empty_cache()
         e, f = _answer_hit(pred, qd["a"])
         em += e; f1 += f
         ntok = ids["input_ids"].shape[1]
-        print(f"  [{'OK' if e else 'X '}] {qd['q'][:55]}  -> {pred[:45]!r}  ({ntok} ctx-tok)")
+        print(f"  [{'OK' if e else 'X '}{'' if gold_survived else ' (gold lost)'}] "
+              f"{qd['q'][:50]}  -> {pred[:40]!r}  ({ntok} tok)")
     k = len(questions)
-    tag = "cold" if load < 0 else f"load={load} distractors"
-    print(f"\nMonolith {model_id} ({tag}): EM {em/k*100:.0f}%  F1 {f1/k*100:.0f}%  (N={k})")
+    tag = "cold" if load < 0 else f"load={load}"
+    extra = "" if load < 0 else f"  | gold-in-window {gold_kept/k*100:.0f}%  oom {oom}"
+    print(f"\nMonolith {model_id} ({tag}): EM {em/k*100:.0f}%  F1 {f1/k*100:.0f}%  (N={k}){extra}")
 
 
 if __name__ == "__main__":
@@ -241,10 +272,13 @@ if __name__ == "__main__":
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
     ap.add_argument("--bits", type=int, default=4)
     ap.add_argument("--max-new-tokens", type=int, default=64)
+    ap.add_argument("--maxctx", type=int, default=6000, help="mono: GPU-safe context-token window")
+    ap.add_argument("--reservoir", type=int, default=0, help="extra off-topic filler questions")
+    ap.add_argument("--offload", action="store_true", help="mono: CPU/disk offload (run, don't OOM)")
     a = ap.parse_args()
     if a.mode == "smoke":
         cmd_smoke(a.n, a.topk)
     elif a.mode == "ada":
-        cmd_ada(a.n, a.topk, a.max_new_tokens)
+        cmd_ada(a.n, a.topk, a.max_new_tokens, a.reservoir)
     else:
-        cmd_mono(a.n, a.load, a.model, a.bits, a.max_new_tokens)
+        cmd_mono(a.n, a.load, a.model, a.bits, a.max_new_tokens, a.maxctx, a.reservoir, a.offload)

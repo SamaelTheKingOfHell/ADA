@@ -223,6 +223,42 @@ review):
 - Small N (6/subject), span-match scoring, novel toy subjects — a **controlled proof of
   mechanism**, not a broad benchmark.
 
+## Overload at scale — HotpotQA (a benchmark labs use): retrieval stays flat, stuffing dies
+
+The decisive test of the architecture (`scripts/eval_bench.py`): overload **both** systems
+with far more crystallized knowledge than any question needs — a **3163-paragraph pool**,
+~10 relevant per question, the rest off-topic. ADA holds it all in ICE and **retrieves**
+top-4 per query; the monolith gets the same knowledge **stuffed in-context** (gold + L
+off-topic distractors, no ADA structure), capped at a GPU-safe 6 k window. N=20, EM/F1.
+
+| system | EM | F1 | gold-in-window | OOM |
+|---|---|---|---|---|
+| **ADA** (BM25 top-4 of 3163-para pool → M1) | **30** | 38 | 65% recall | **never** |
+| Monolith — cold (closed-book) | 20 | 23 | — | — |
+| Monolith — gold only | **60** | 73 | 100% | 0 |
+| Monolith — +8 distractors | 55 | 67 | 100% | 0 |
+| Monolith — +50 | 10 | 10 | 95% | 17/20 |
+| Monolith — +200 | **0** | 0 | 0% | 20/20 |
+| Monolith — +600 | **0** | 0 | 0% | 20/20 |
+
+**The crossover is real.** With clean evidence the monolith *crushes* ADA (60 vs 30) — it's
+the better reasoner. But as the off-topic pile grows it **decays then dies**:
+60 → 55 → 10 → 0. Past ~200 distractors **every** question OOMs — a 4-bit 7B can't hold the
+pile on 16 GB. **ADA is flat at 30 the whole way** — top-4 retrieval is blind to pool size
+and never OOMs. In-context "studying" is bounded by the window and degrades with
+distraction; **external retrievable crystallized memory scales.**
+
+**Honest reading:**
+- The high-load collapse here is **OOM-dominated** (a 16 GB hardware limit = literally
+  "the knowledge doesn't fit"), not pure distraction. The clean separation — run the
+  monolith with **CPU offload** (`--offload`) so it *doesn't* OOM and show it *still*
+  degrades from distraction (slowly) — is the next run.
+- A monolith **+ a retriever** would also scale — but then it's a RAG system, not a
+  monolith. The point stands: **raw scale + context-stuffing loses to structured external
+  memory**, which is ADA's bet.
+- Absolute EM is low (ADA answers via a 4B PT-BR model; strict HotpotQA scoring; BM25 misses
+  hard multi-hop, 65% gold-recall). The **relative scaling curve** is the result.
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm

@@ -29,14 +29,26 @@ class PassageStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._rows: list[dict] = []
-        if self.path.exists():
-            for line in self.path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    self._rows.append(json.loads(line))
+        self._mtime = 0.0
+        self._reload()
+
+    def _reload(self) -> None:
+        """(Re)load from disk — keeps separate instances (e.g. the dashboard's light
+        teach path and the orchestrator's chat path) consistent."""
+        try:
+            m = self.path.stat().st_mtime
+        except FileNotFoundError:
+            return
+        if m == self._mtime:
+            return
+        self._rows = [json.loads(ln) for ln in
+                      self.path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self._mtime = m
 
     def add(self, text: str, subject: str = "", split: bool = True) -> int:
         """Store passages verbatim. By default split into sentence units so retrieval
         returns the one precise rule, not a whole blob."""
+        self._reload()
         units = re.split(r"(?<=[.!?])\s+", text.strip()) if split else [text.strip()]
         n = 0
         with self.path.open("a", encoding="utf-8") as f:
@@ -47,9 +59,18 @@ class PassageStore:
                     self._rows.append(row)
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
                     n += 1
+        try:
+            self._mtime = self.path.stat().st_mtime
+        except FileNotFoundError:
+            pass
         return n
 
+    def all(self, subject: str | None = None) -> list[dict]:
+        self._reload()
+        return [r for r in self._rows if subject is None or r["subject"] == subject]
+
     def search(self, query: str, top_k: int = 3, subject: str | None = None) -> list[str]:
+        self._reload()
         q = _toks(query)
         if not q:
             return []
