@@ -89,7 +89,9 @@ SUBJECTS = {
 
 
 def _hit(answer: str, spans: list[str]) -> bool:
-    return any(re.search(rf"(?<![\w.]){re.escape(s)}", answer, re.IGNORECASE) for s in spans)
+    # Token boundary that ALLOWS a leading dot (so "Session.invoke" counts for span
+    # "invoke") but rejects partials ("16" must not match inside "160").
+    return any(re.search(rf"(?<!\w){re.escape(s)}(?!\w)", answer, re.IGNORECASE) for s in spans)
 
 
 _PASSAGE_DB = Path(__file__).resolve().parent.parent / "memory" / "ada_passages.jsonl"
@@ -180,7 +182,8 @@ def cmd_run(subject: str, max_new_tokens: int) -> None:
           f"(delta +{100*(stud-base)//n} pts)")
 
 
-def cmd_monolith(subject: str, model_id: str, bits: int, max_new_tokens: int) -> None:
+def cmd_monolith(subject: str, model_id: str, bits: int, max_new_tokens: int,
+                 studied: bool = False) -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     kw = {"device_map": {"": 0}}
@@ -194,17 +197,22 @@ def cmd_monolith(subject: str, model_id: str, bits: int, max_new_tokens: int) ->
     tok = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForCausalLM.from_pretrained(model_id, **kw)
     qs = SUBJECTS[subject]["questions"]
+    # The fair control: hand the monolith the SAME material, in-context (RAG/ICL).
+    material = SUBJECTS[subject]["study"] if studied else ""
     score = 0
-    print(f"\n=== {subject.upper()} — monolith {model_id} (can't study) ===")
+    tag = "WITH material in-context (fair control)" if studied else "cold (no material)"
+    print(f"\n=== {subject.upper()} — monolith {model_id} — {tag} ===")
     for q, spans in qs:
-        prompt = tok.apply_chat_template([{"role": "user", "content": q}],
+        user = (f"{material}\n\n{q}" if material else q)
+        prompt = tok.apply_chat_template([{"role": "user", "content": user}],
                                          tokenize=False, add_generation_prompt=True)
         ids = tok(prompt, return_tensors="pt").to(model.device)
         out = model.generate(**ids, max_new_tokens=max_new_tokens, do_sample=False)
         a = tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True)
         ok = _hit(a, spans); score += ok
         print(f"  [{'OK' if ok else 'X '}] {q}  ->  {a.strip()[:90]!r}")
-    print(f"\n{subject} monolith: {score}/{len(qs)} = {100*score//len(qs)}%")
+    print(f"\n{subject} monolith ({'studied' if studied else 'cold'}): "
+          f"{score}/{len(qs)} = {100*score//len(qs)}%")
 
 
 if __name__ == "__main__":
@@ -214,6 +222,8 @@ if __name__ == "__main__":
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
     ap.add_argument("--bits", type=int, default=0)
     ap.add_argument("--max-new-tokens", type=int, default=160)
+    ap.add_argument("--studied", action="store_true",
+                    help="monolith mode: hand it the study material in-context (fair control)")
     a = ap.parse_args()
     if a.mode == "seed":
         cmd_seed(a.subject)
@@ -222,4 +232,4 @@ if __name__ == "__main__":
     elif a.mode == "run":
         cmd_run(a.subject, a.max_new_tokens)
     else:
-        cmd_monolith(a.subject, a.model, a.bits, a.max_new_tokens)
+        cmd_monolith(a.subject, a.model, a.bits, a.max_new_tokens, a.studied)

@@ -178,23 +178,29 @@ growing) measured together on a live store.
 
 ## Study-then-test — can ICE lift her potential? (the paradigm test)
 
-The sharpest form of the thesis: **a frozen model cannot be made better at a subject it
-doesn't know — unless its crystallized knowledge is external.** We teach ADA a *novel*
-subject (unknowable to any pretrained model) into ICE, then test the **same frozen core**
-before vs after. The monolith control can't study at all.
+Teach ADA a *novel* subject (unknowable to any pretrained model) into ICE, test the
+**same frozen core** before vs after — and, the fair control a first pass missed, give the
+monolith the **same knowledge in-context** (it studies fine; "can't study" was wrong).
+Novel subjects isolate every gain to ICE: the base cannot have memorized them.
 
-| subject (novel — in no training data) | ADA **before** study | ADA **after** study | monolith (can't study) |
+| subject (novel) | monolith **cold** | **ADA** (ICE) | monolith **studied** (knowledge in-context) |
 |---|---|---|---|
-| Coding — fictional "Aether SDK" (solver M1) | 0/6 = 0% | **3/6 = 50%** | 0/6 = 0% |
-| Math — invented operators (solver M2) | 0/6 = 0% | **6/6 = 100%** | 0/6 = 0% |
+| Coding — "Aether SDK" (fact recall, solver M1) | 0/6 | 3/6 = 50% | **6/6 = 100%** |
+| Math — invented operators (rule application, solver M2) | 0/6 | **6/6 = 100%** | 1/6 = 16% |
 
-- **The same frozen weights improve purely by studying.** This is **Gc growth**
-  (knowledge), not Gf (reasoning) — the human pattern exactly: you don't get smarter for
-  the test, you learn the material. Math is M2 **reasoning over** the retrieved rule
-  (computing `(A*B)+A`), not symbol echo — the full Gf-over-Gc loop.
-- **Novel subjects isolate the gain to ICE.** The base *cannot* have memorized them; the
-  monolith confabulates (`connectToRealm`; `5 STAR 5 → 25`, i.e. plain multiply). No
-  monolith size helps — same knockout as the knowledge axis.
+**The honest, two-sided result** (the cold-monolith framing was retired after a fairness
+review):
+- **Cold, both fail** — the facts/rules are in no weights (monolith confabulates
+  `connectToRealm`; `5 STAR 5 → 25`).
+- **Coding (fact recall): monolith-studied beats ADA, 100 vs 50.** In-context learning
+  works for any model, and the 7B grounds on the retrieved fact better than ADA's 4B M1,
+  which falls back to its parametric prior (`run()`, `result.get()`) *despite* recall.
+- **Math (rule application): ADA beats monolith-studied, 100 vs 16.** Both have the rule;
+  the **M2 math specialist applies** `(A*B)+A` reliably while the 4-bit 7B *generalist*
+  fumbles the arithmetic. ADA's edge is **specialist reasoning over** knowledge, not
+  merely having it.
+- So studying is **not** ADA-exclusive. ADA's defensible advantages are (1) specialist
+  execution of retrieved knowledge, and (2) **scaling under overload** — tested next.
 
 **Architectural finding — ICE needs two stores, by knowledge *kind*:**
 - **Facts / named symbols → graph** (Graphiti). The knowledge axis (80%) and coding API
