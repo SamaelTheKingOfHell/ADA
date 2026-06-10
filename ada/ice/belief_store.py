@@ -46,8 +46,30 @@ _COPULA = re.compile(
     re.IGNORECASE)
 
 
+# function words carry no content: without this filter every query "matches"
+# every belief a little, recall never comes back empty, and the curiosity ask
+# (MIND.md §B) never fires
+_STOP = {
+    "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das",
+    "em", "no", "na", "nos", "nas", "por", "para", "pra", "com", "sem", "sob", "sobre",
+    "e", "ou", "que", "se", "é", "ser", "são", "foi", "era", "está", "estão", "ao",
+    "à", "às", "aos", "ele", "ela", "eles", "elas", "eu", "tu", "você", "vc", "vocês",
+    "nós", "meu", "minha", "seu", "sua", "te", "me", "lhe", "isso", "isto", "aquilo",
+    "como", "qual", "quais", "quem", "onde", "quando", "porque", "por", "mais", "menos",
+    "muito", "pouco", "também", "já", "não", "sim", "the", "a", "an", "of", "in", "on",
+    "at", "to", "for", "with", "and", "or", "is", "are", "was", "were", "be", "been",
+    "it", "its", "this", "that", "what", "which", "who", "how", "why", "when", "where",
+    "do", "does", "did", "you", "your", "i", "my", "me", "we", "our", "they", "their",
+}
+
+
 def _toks(s: str) -> set[str]:
-    return {w.lower() for w in _WORD.findall(s)}
+    return {w.lower() for w in _WORD.findall(s)} - _STOP
+
+
+def content_tokens(s: str) -> set[str]:
+    """Public: the content-bearing tokens of a text (stopwords removed)."""
+    return _toks(s)
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -219,7 +241,9 @@ class BeliefStore:
                 if vb is not None:
                     scored.append((cosine(vq, vb), b["id"]))
             scored.sort(reverse=True)
-            emb_rank = {bid: i for i, (s, bid) in enumerate(scored) if s > 0.1}
+            # 0.1 admitted everything; 0.30 keeps paraphrase/cross-language
+            # recall while letting unrelated queries come back EMPTY
+            emb_rank = {bid: i for i, (s, bid) in enumerate(scored) if s > 0.30}
 
         # reciprocal-rank fusion, then weight by belief confidence
         fused: dict[str, float] = {}

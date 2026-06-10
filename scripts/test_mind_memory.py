@@ -109,6 +109,24 @@ try:
     post = next(r["confidence"] for r in fab.beliefs.all() if "4827" in r["text"])
     check("used belief weakened by correction", post < pre, f"{pre} -> {post}")
 
+    # curiosity loop (MIND.md §B): empty recall asks to be taught; the answer to
+    # HER question is captured at a boosted prior
+    from ada.ice.episodes import Distiller
+    check("casual PT interrogative detected", Distiller.is_question("o que e deus pra vc"))
+    check("greeting is not a question", not Distiller.is_question("bom dia ADA"))
+    ctx = fab.as_context("o que é xamanismo quântico?")
+    check("empty recall asks to be taught",
+          "nada relevante" in ctx and "PEÇA para ser ensinada" in ctx)
+    check("recall strength tracked (empty -> None)", fab.last_recall_conf is None)
+    obs = fab.observe("commander", "Deus pra mim é a consciência que organiza o caos.",
+                      answered_my_question=True)
+    check("answer-to-her-question feedback", obs["feedback"] == "answered-my-question")
+    boosted = [r for r in fab.beliefs.all()
+               if r["layer"] == "experience" and "caos" in r["text"]]
+    check("captured at boosted prior 0.75",
+          boosted and abs(boosted[0]["confidence"] - 0.75) < 1e-6,
+          str(boosted[0]["confidence"]) if boosted else "missing")
+
     check("episodes recorded", fab.episodes.count() >= 2)
     w = fab.wipe_experience()
     check("wipe archives experience layer", w["archived_beliefs"] >= 1)

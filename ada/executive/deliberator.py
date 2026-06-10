@@ -30,7 +30,8 @@ from ada.skills.executor import _exact_span
 STRATEGIES_DIR = Path(__file__).resolve().parent / "strategies"
 
 _ABSTAIN_NOTE = ("Se a informação necessária não estiver nas evidências nem for de "
-                 "conhecimento comum, diga honestamente que não sabe. Nunca invente.")
+                 "conhecimento comum, diga honestamente que não sabe e peça para ser "
+                 "ensinada. Nunca invente.")
 
 
 @dataclass

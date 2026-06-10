@@ -223,9 +223,11 @@ function renderBrain(q, t){
   const o = t.observed||{};
   p.insertAdjacentHTML('beforeend', `<div class="card"><h3>④ She observes (autobiography)</h3>
     ${o.experience_enabled===false?`<div class="think">experience layer OFF (baby ADA)</div>`:
-      `${o.feedback?`<div style="color:var(--bad);font-size:12.5px">she registered a correction — beliefs she used were weakened</div>`:''}
+      `${o.feedback==='correction'?`<div style="color:var(--bad);font-size:12.5px">she registered a correction — beliefs she used were weakened</div>`:''}
+       ${o.feedback==='answered-my-question'?`<div style="color:var(--ok);font-size:12.5px">this answered HER question — captured with boosted confidence</div>`:''}
        ${(o.distilled||[]).length? o.distilled.map(x=>`<div class="recall" style="border-left-color:var(--ok)">🧠 ${esc(x)}</div>`).join('')
-         :`<div class="think">episode recorded; nothing new distilled</div>`}`}</div>`);
+         :`<div class="think">episode recorded; nothing new distilled</div>`}
+       ${t.curious?`<div style="color:var(--warn);font-size:12.5px">🐣 she didn't know — she asked back; her next answer will be captured as a stronger belief</div>`:''}`}</div>`);
 }
 
 function confColor(c){ return c>=0.8?'var(--ok)':(c>=0.55?'var(--warn)':'var(--bad)'); }

@@ -28,6 +28,9 @@ _ASSERTION = re.compile(
     r"|is|are|was|were|means|equals|runs?|uses?|costs?|lives?|works?)\b", re.IGNORECASE)
 _CORRECTION = re.compile(
     r"^\s*(n[aã]o[.,!\s]|errad|incorret|na verdade|wrong|incorrect|actually)", re.IGNORECASE)
+_QUESTION = re.compile(
+    r"\?|^\s*(o que|oq|que|qual|quais|quem|quando|onde|aonde|como|por ?qu[eê]|cad[eê]"
+    r"|what|who|whom|when|where|why|how|which)\b", re.IGNORECASE)
 
 
 class EpisodeLog:
@@ -74,6 +77,11 @@ class Distiller:
     @staticmethod
     def is_correction(text: str) -> bool:
         return bool(_CORRECTION.match(text or ""))
+
+    @staticmethod
+    def is_question(text: str) -> bool:
+        """'o que e deus pra vc' counts — casual PT/EN interrogatives, no '?' needed."""
+        return bool(_QUESTION.search((text or "").strip()))
 
     @staticmethod
     def assertions(text: str) -> list[str]:

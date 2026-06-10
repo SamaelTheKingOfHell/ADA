@@ -32,9 +32,11 @@ from ada.representation import KnowledgeChunk
 _ABSTAIN = ("Use o conhecimento acima quando for relevante. Se a informação necessária "
             "NÃO estiver acima nem for de conhecimento comum, diga honestamente que não "
             "sabe e peça para ser ensinada. Nunca invente fatos específicos.")
-_ABSTAIN_EMPTY = ("=== ICE: nada relevante recuperado ===\nSe a pergunta exigir um fato "
-                  "específico que você não conhece com segurança, diga honestamente que "
-                  "não sabe e peça para ser ensinada. Nunca invente.\n")
+_ABSTAIN_EMPTY = ("=== ICE: nada relevante recuperado ===\nSe a pergunta pedir um fato "
+                  "específico, uma opinião sua ou algo sobre você que você não conhece "
+                  "com segurança, diga honestamente que ainda não sabe e PEÇA para ser "
+                  "ensinada — termine com uma pergunta curta e curiosa de volta sobre o "
+                  "assunto. Nunca invente.\n")
 
 
 class MemoryFabric:
@@ -50,6 +52,7 @@ class MemoryFabric:
         self.episodes = EpisodeLog(episodes_path)
         self.experience_enabled = True   # Layer 2 on/off (A/B sandbox)
         self._last_recall_ids: list[str] = []   # beliefs used in the last answer
+        self.last_recall_conf: float | None = None   # strongest belief recalled
 
     # ── read ─────────────────────────────────────────────────────────
     def recall(self, query: str, top_k: int | None = None) -> list[KnowledgeChunk]:
@@ -68,6 +71,8 @@ class MemoryFabric:
         layers = ("core", "experience") if self.experience_enabled else ("core",)
         found = self.beliefs.search(query, top_k=k, layers=layers)
         self._last_recall_ids = [b["id"] for b in found]
+        self.last_recall_conf = max((b["confidence"] for b in found), default=None) \
+            if found else None
         chunks = self.recall(query, k)
 
         parts = []
@@ -103,9 +108,12 @@ class MemoryFabric:
 
     # ── observe (self-actualizing → EXPERIENCE layer) ────────────────
     def observe(self, who: str, said: str, my_answer: str = "",
-                skill: str = "", my_confidence: float | None = None) -> dict:
+                skill: str = "", my_confidence: float | None = None,
+                answered_my_question: bool = False) -> dict:
         """The Layer-2 loop: record the episode; distill knowledge from contact.
-        Corrections punish the beliefs just used and store the corrected fact."""
+        Corrections punish the beliefs just used and store the corrected fact.
+        An answer to a question SHE asked (curiosity, MIND.md §B) is high-value
+        contact — distilled at a boosted prior."""
         feedback = None
         distilled: list[str] = []
         if self.experience_enabled:
@@ -113,9 +121,12 @@ class MemoryFabric:
                 feedback = "correction"
                 for bid in self._last_recall_ids:     # she was wrong using these
                     self.beliefs.reinforce(bid, positive=False)
+            elif answered_my_question:
+                feedback = "answered-my-question"
+            prior = 0.75 if answered_my_question else None
             for sent in Distiller.assertions(said):
                 r = self.beliefs.add(sent, subject="conversa", source="experienced",
-                                     layer="experience", verify=False)
+                                     layer="experience", verify=False, prior=prior)
                 for u in r.get("units", []):
                     distilled.append(u["text"])
         ep = self.episodes.record(

@@ -166,9 +166,27 @@ class Brain:
                 if b["id"] in self._mem._last_recall_ids]
         conf = round(max((b["confidence"] for b in used), default=0.0), 2) if used else None
 
+        # curiosity loop (MIND.md §B): was this turn the answer to a question SHE
+        # asked? A non-question reply right after her ask is captured high-value.
+        from ada.ice.episodes import Distiller
+        answered = bool(getattr(self, "_pending_ask", None)) \
+            and not Distiller.is_question(text)
+
         # she OBSERVES the exchange — the self-actualizing Layer-2 loop
         obs = self._mem.observe(who="commander", said=text, my_answer=out["answer"],
-                                skill=recipe.name, my_confidence=conf)
+                                skill=recipe.name, my_confidence=conf,
+                                answered_my_question=answered)
+
+        # did she just ask? — the executor's deterministic gate, or judged by HER
+        # OWN answer (an honest "não sei" + a question back); never by recall
+        # strength — recalled-but-irrelevant beliefs must not mask curiosity.
+        # Next non-question turn is her answer.
+        import re
+        asked = bool(re.search(r"n[aã]o sei|ainda n[aã]o|me ensin|pode me ensinar"
+                               r"|me explic|me cont[ae]", out["answer"], re.IGNORECASE))
+        curious = bool(out.get("curious")) or (
+            Distiller.is_question(text) and "?" in out["answer"] and asked)
+        self._pending_ask = {"query": text} if curious else None
 
         return {
             "answer": out["answer"],
@@ -183,7 +201,9 @@ class Brain:
                 "used_m2": out["used_m2"],
                 "m2_solution": (trace.get("m2_solution") or "")[:400],
                 "copied_span": trace.get("copied_span"),
+                "curious": curious,
                 "observed": {"distilled": obs["distilled"], "feedback": obs["feedback"],
+                             "answered_my_question": answered,
                              "experience_enabled": obs["experience_enabled"]},
             },
         }
