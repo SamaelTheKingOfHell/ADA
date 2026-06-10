@@ -4,11 +4,15 @@ The PC is not on an open network, so the connection is reversed: this daemon
 dials OUT to the LAMINUS Secret Gateway's RTDB and listens for requests the
 /meme web console (Google-authed, Commander-only) queues there.
 
-    /meme page ──▶ laminus/v1/ada/requests/{id}     (RTDB, rules-locked)
+    /meme page ──▶ laminus/v1/meme/requests/{id}    (RTDB, rules-locked)
     this bridge ◀── outbound SSE listener
     this bridge ──▶ http://127.0.0.1:8700           (ADA console, localhost)
-    this bridge ──▶ laminus/v1/ada/responses/{id}   (Admin SDK)
+    this bridge ──▶ laminus/v1/meme/responses/{id}  (Admin SDK)
     /meme page ◀── onValue(responses/{id})
+
+SECRECY: the public page and path are anonymous ("meme") — her NAME is data
+this bridge writes to the rules-locked branding node after auth, so no public
+asset ever names the system.
 
 What transits the cloud is the conversation itself plus a minimal trace
 (skill, confidence, curiosity, distilled lessons) — never her belief dumps,
@@ -33,8 +37,9 @@ except Exception:
     pass
 
 DB_URL = "https://laminus-secret-gateway-260606-default-rtdb.firebaseio.com"
-BASE = "laminus/v1/ada"
+BASE = "laminus/v1/meme"
 HEARTBEAT_S = 30
+BRANDING = {"name": "ADA", "prompt": "Fale com a ADA…"}
 
 # the slice of the brain trace the remote console renders — everything else
 # (prompts, belief recall dumps, M2 solutions) stays on this machine
@@ -110,6 +115,7 @@ class Bridge:
             time.sleep(HEARTBEAT_S)
 
     def run(self) -> None:
+        self.db.reference(f"{BASE}/branding").set(BRANDING)   # identity post-auth only
         threading.Thread(target=self._heartbeat, daemon=True).start()
         print(f"  ADA bridge — outbound to {DB_URL}/{BASE}, console {self.console}")
         self.db.reference(f"{BASE}/requests").listen(self._on_event)
