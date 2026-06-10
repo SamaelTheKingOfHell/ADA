@@ -115,6 +115,17 @@ is validated on **decoded output** before the next phase begins.
       console mic now records → `/api/hear` → transcript + confidence; **ASR confidence
       scales the spoken lesson's belief prior** (§B bridge). Closed-loop test:
       `scripts/test_ears.py` (TTS speaks → she hears → belief stored, scaled).
+- [x] **Curiosity (MIND.md §B)**: she asks when she doesn't know — deterministic
+      opinion path (copy on-topic belief hedged by confidence, or honestly ask to be
+      taught; the 4B failed BOTH directions when free), answer-capture at boosted prior
+      0.75, retrieval precision fix (stopwords + 0.30 embedding floor) so empty recall
+      can actually happen. Live loop verified: ask → "ainda não sei… me ensina?" →
+      taught → "ACHO QUE deus pra mim é…" (hedged at 0.75).
+- [x] **Remote console (/meme)**: LAMINUS Secret Gateway as a reverse port — the PC
+      dials OUT (no inbound port, closed network). `dashboard/bridge_laminus.py`
+      (Admin SDK listener) ⇄ RTDB ⇄ https://laminus-secret-gateway-260606.web.app/meme
+      (Google-authed, Commander-only, fail-closed rules). Root gate untouched.
+      E2E verified through the cloud; unauth read/write rejected.
 - [ ] **M3b — Eyes**: M3 (small frozen VLM → text+structure), same episodic write path.
 - [ ] **M4 — Sleep**: consolidation/forgetting cycle, L2→L1 promotion, graph curator
       (write-verify on the slow path), GRPO step-tuning.

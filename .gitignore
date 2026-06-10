@@ -47,3 +47,6 @@ Thumbs.db
 
 # ADA-private crystallized store (Kuzu db + daemon logs)
 /memory/
+
+# Service-account keys (laminus bridge) - NEVER commit
+/secrets/
