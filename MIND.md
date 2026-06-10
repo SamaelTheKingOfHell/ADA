@@ -4,7 +4,8 @@
 > Design document — approved direction. **Status: Phase 1 (Memory, §A–§D) IMPLEMENTED**
 > (`ada/ice/`: belief_store, episodes, embedder; 25/25 tests) · **Phase 2 (Executive, §F)
 > IMPLEMENTED** (`ada/executive/`: deliberator, symbol-grounding critic, strategies-as-data,
-> manual thinking mode; 24/24 tests). Phases 3–4 (senses, sleep) remain design.
+> manual thinking mode; 24/24 tests) · **Phase 3a (Ears, §E) IMPLEMENTED** (`ada/senses/ears.py`:
+> local ASR, confidence→belief-prior bridge). Eyes (§E M3) and sleep (Phase 4) remain design.
 > Scope: autobiographical memory, calibrated belief, memory hygiene, hybrid retrieval,
 > senses (vision/hearing), and moving *reasoning* into the executive (PM).
 > Source decisions: Commander session 2026-06-10.

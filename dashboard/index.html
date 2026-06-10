@@ -186,7 +186,7 @@ async function submit(){
 }
 
 async function teach(text){
-  const r = await jpost('/api/teach',{text});
+  const r = await jpost('/api/teach',{text, asr_confidence:lastAsrConf}); lastAsrConf=null;
   if(r.stored){
     bubble('learn'+(r.kind==='procedure'?' proc':''),
       `🧠 learned ${r.kind==='procedure'?'a procedure':'a fact'} — <i>"${esc(text)}"</i>`);
@@ -338,17 +338,37 @@ async function refreshStatus(){
   }catch(e){}
 }
 
-/* voice — browser-native (no backend), "learn via speech like a child" */
-let rec=null, micLive=false;
-function toggleMic(){
+/* voice — HER ears first (local /api/hear, offline, private); browser SR fallback */
+let micLive=false, mediaRec=null, lastAsrConf=null;
+async function toggleMic(){
+  if(micLive){ if(mediaRec) mediaRec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[];
+    mediaRec = new MediaRecorder(stream);
+    micLive=true; $('#mic').classList.add('live');
+    mediaRec.ondataavailable = e=>chunks.push(e.data);
+    mediaRec.onstop = async ()=>{
+      micLive=false; $('#mic').classList.remove('live');
+      stream.getTracks().forEach(t=>t.stop());
+      $('#input').placeholder='ela está ouvindo (ASR local)…';
+      const blob = new Blob(chunks);
+      const r = await (await fetch('/api/hear',{method:'POST',body:blob})).json();
+      $('#input').placeholder='';
+      if(r.text){ $('#input').value=r.text; lastAsrConf=r.confidence;
+        $('#hint').textContent=`👂 ouvi com confiança ${r.confidence} (${r.language}) — revise e envie`; }
+      else $('#hint').textContent='👂 não entendi nada — tente de novo';
+    };
+    mediaRec.start();
+  }catch(e){ browserSR(); }
+}
+function browserSR(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert('Speech recognition not supported in this browser. Try Chrome/Edge.'); return; }
-  if(micLive){ rec && rec.stop(); return; }
-  rec = new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.continuous=false;
+  if(!SR){ alert('Sem microfone disponível.'); return; }
+  const rec = new SR(); rec.lang='pt-BR'; rec.interimResults=true;
   micLive=true; $('#mic').classList.add('live');
-  let final='';
-  rec.onresult = e=>{ let s=''; for(const r of e.results) s+=r[0].transcript; $('#input').value=s; if(e.results[e.results.length-1].isFinal) final=s; };
-  rec.onend = ()=>{ micLive=false; $('#mic').classList.remove('live'); if($('#input').value.trim()) submit(); };
+  rec.onresult = e=>{ let s=''; for(const r of e.results) s+=r[0].transcript; $('#input').value=s; };
+  rec.onend = ()=>{ micLive=false; $('#mic').classList.remove('live'); };
   rec.onerror = ()=>{ micLive=false; $('#mic').classList.remove('live'); };
   rec.start();
 }

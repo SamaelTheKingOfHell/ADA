@@ -85,11 +85,20 @@ class MemoryFabric:
 
     # ── teach (explicit → CORE layer) ────────────────────────────────
     def learn(self, text: str, kind: str = "auto", subject: str = "taught",
-              source: str = "taught", layer: str = "core") -> dict:
-        """Explicit teaching — write-verified, dedup-merged, conflict-linked."""
+              source: str = "taught", layer: str = "core",
+              asr_confidence: float | None = None) -> dict:
+        """Explicit teaching — write-verified, dedup-merged, conflict-linked.
+        A spoken lesson's ASR confidence scales the prior (MIND.md §E): a mumbled
+        lesson is stored as a less certain belief."""
+        prior = None
+        if asr_confidence is not None:
+            from ada.ice.belief_store import PRIORS, clamp
+            prior = clamp(PRIORS.get(source, 0.5) * (0.55 + 0.45 * asr_confidence))
         res = self.beliefs.add(text, kind=kind, subject=subject, source=source,
-                               layer=layer)
+                               layer=layer, prior=prior)
         res["store"] = "beliefs"
+        if prior is not None:
+            res["asr_scaled_prior"] = round(prior, 3)
         return res
 
     # ── observe (self-actualizing → EXPERIENCE layer) ────────────────

@@ -45,13 +45,23 @@ class Brain:
             "memory_items": h["beliefs"]["total"],
         }
 
-    def teach(self, text: str, kind: str = "auto", subject: str = "taught") -> dict:
+    def teach(self, text: str, kind: str = "auto", subject: str = "taught",
+              asr_confidence: float | None = None) -> dict:
         text = (text or "").strip()
         if not text:
             return {"stored": False, "error": "empty"}
-        res = self._mem.learn(text, kind=kind, subject=subject)
+        res = self._mem.learn(text, kind=kind, subject=subject,
+                              asr_confidence=asr_confidence)
         res["echo"] = text
         return res
+
+    def hear(self, audio_bytes: bytes) -> dict:
+        """M4 — her own ears (local, offline ASR). Returns transcript + confidence;
+        the console then routes it as chat/teach input, confidence attached."""
+        if getattr(self, "_ears", None) is None:
+            from ada.senses import Ears
+            self._ears = Ears()
+        return self._ears.transcribe(audio_bytes)
 
     def memory(self, query: str = "", limit: int = 200) -> dict:
         if query.strip():

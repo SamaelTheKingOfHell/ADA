@@ -115,8 +115,9 @@ class BeliefStore:
     # ── write path ───────────────────────────────────────────────────
     def add(self, text: str, kind: str = "auto", subject: str = "",
             source: str = "taught", layer: str = "core",
-            verify: bool = True) -> dict:
-        """Store a belief: dedup-merge, contradiction-link, write-verify."""
+            verify: bool = True, prior: float | None = None) -> dict:
+        """Store a belief: dedup-merge, contradiction-link, write-verify.
+        `prior` overrides the source prior (e.g. ASR confidence scales a spoken lesson)."""
         self._load()
         text = " ".join((text or "").split())
         if not text:
@@ -130,7 +131,7 @@ class BeliefStore:
 
         results = []
         for u in units:
-            results.append(self._add_unit(u, kind, subject, source, layer))
+            results.append(self._add_unit(u, kind, subject, source, layer, prior))
         self._save()
 
         verified = True
@@ -143,7 +144,7 @@ class BeliefStore:
                 "verified": verified}
 
     def _add_unit(self, text: str, kind: str, subject: str, source: str,
-                  layer: str) -> dict:
+                  layer: str, prior: float | None = None) -> dict:
         t = _toks(text)
         # 1) dedup: near-duplicate merges + corroborates instead of appending
         for b in self._rows.values():
@@ -166,7 +167,8 @@ class BeliefStore:
         # 2) new belief
         bid = uuid.uuid4().hex[:12]
         row = {"id": bid, "text": text, "kind": kind, "layer": layer, "source": source,
-               "subject": subject, "confidence": PRIORS.get(source, 0.5),
+               "subject": subject,
+               "confidence": clamp(prior) if prior is not None else PRIORS.get(source, 0.5),
                "first_seen": time.time(), "last_used": time.time(), "uses": 0,
                "support": [], "contradicts": [], "archived": False}
 

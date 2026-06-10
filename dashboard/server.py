@@ -68,11 +68,14 @@ def build_handler(brain):
 
         def do_POST(self):
             try:
+                if self.path == "/api/hear":   # M4: raw audio body → transcript+conf
+                    n = int(self.headers.get("Content-Length", 0))
+                    return self._json(200, brain.hear(self.rfile.read(n)))
                 if self.path == "/api/teach":
                     req = self._body()
                     return self._json(200, brain.teach(
                         req.get("text", ""), req.get("kind", "auto"),
-                        req.get("subject", "taught")))
+                        req.get("subject", "taught"), req.get("asr_confidence")))
                 if self.path == "/api/chat":
                     req = self._body()
                     text = (req.get("text") or "").strip()

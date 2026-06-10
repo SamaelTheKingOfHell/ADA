@@ -104,6 +104,11 @@ is validated on **decoded output** before the next phase begins.
       re-draft → forced honest abstain — the deterministic confabulation fix); **manual
       thinking mode** in the console (step-through, correct recall/draft mid-thought,
       corrections become episodes). `scripts/test_executive.py`.
-- [ ] **M3 — Senses**: M4 ears (local ASR → belief confidence), then M3 eyes (small VLM).
+- [x] **M3a — Ears (IMPLEMENTED)**: `ada/senses/ears.py` — local faster-whisper (CPU
+      int8, offline/compartmentalized; replaces the browser's cloud speech engine);
+      console mic now records → `/api/hear` → transcript + confidence; **ASR confidence
+      scales the spoken lesson's belief prior** (§B bridge). Closed-loop test:
+      `scripts/test_ears.py` (TTS speaks → she hears → belief stored, scaled).
+- [ ] **M3b — Eyes**: M3 (small frozen VLM → text+structure), same episodic write path.
 - [ ] **M4 — Sleep**: consolidation/forgetting cycle, L2→L1 promotion, graph curator
       (write-verify on the slow path), GRPO step-tuning.
