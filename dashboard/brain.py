@@ -97,11 +97,14 @@ class Brain:
 
     def _ensure_deliberator(self):
         if getattr(self, "_delib", None) is None:
+            from pathlib import Path
             from ada.executive import Deliberator
-            from ada.ice.reranker import GatewayReranker
-            # deliberate mode opts into retrieve-then-rerank (quality over speed;
-            # identity-order fallback if the gateway is down)
-            self._delib = Deliberator(self._ensure().p, reranker=GatewayReranker())
+            from ada.ice.reranker import GatewayReranker, LocalReranker
+            # retrieve-then-rerank: prefer the LOCAL nemotron reranker (private, no
+            # gateway); gateway scoring only if the local model isn't downloaded
+            rr = (LocalReranker() if Path("models/reranker-vl-1b").exists()
+                  else GatewayReranker())
+            self._delib = Deliberator(self._ensure().p, reranker=rr)
             self._think: dict[str, object] = {}
         return self._delib
 

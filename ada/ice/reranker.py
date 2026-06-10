@@ -28,6 +28,39 @@ MODELS = [
 ]
 
 
+class LocalReranker:
+    """The Commander's pick, run LOCALLY: nvidia/llama-nemotron-rerank-vl-1b-v2
+    (cross-encoder, downloaded to models/reranker-vl-1b). Private — belief snippets
+    never leave the machine — and no gateway latency. CPU by default so it never
+    competes with M1/M2 for VRAM (ADA_RERANK_DEVICE=cuda to override). VL-capable:
+    the same model can rerank what the eyes see (Phase 3b)."""
+
+    def __init__(self, model_path: str = "models/reranker-vl-1b",
+                 device: str | None = None) -> None:
+        import os
+        self.model_path = model_path
+        self.device = device or os.environ.get("ADA_RERANK_DEVICE", "cpu")
+        self._model = None
+
+    def _ensure(self):
+        if self._model is None:
+            from sentence_transformers import CrossEncoder
+            self._model = CrossEncoder(self.model_path, trust_remote_code=True,
+                                       device=self.device)
+        return self._model
+
+    def rerank(self, query: str, candidates: list[str], top_k: int | None = None) -> list[int]:
+        idx = list(range(len(candidates)))
+        if len(candidates) < 2:
+            return idx[:top_k]
+        try:
+            scores = self._ensure().predict([(query, c) for c in candidates])
+            order = sorted(idx, key=lambda i: -float(scores[i]))
+            return order[:top_k]
+        except Exception:
+            return idx[:top_k]   # identity order — never worse than no reranker
+
+
 class GatewayReranker:
     def __init__(self, base_url: str = "http://127.0.0.1:4827/v1",
                  api_key: str = "delegator-admin", timeout_s: float = 60.0) -> None:
