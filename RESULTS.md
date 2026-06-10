@@ -124,6 +124,58 @@ are **copied** from the specialist instead of regenerated.
 - Next: the **learned copy-gate** (weave exact tokens fluidly mid-sentence, not just append
   "Resposta: X").
 
+## Parameter accounting (honest) — and the right frame
+
+| part | params |
+|---|---|
+| M1 (Qwen3-4B, frozen) | 4.02 B |
+| M2 (Qwen2.5-Math-1.5B, frozen) | 1.54 B |
+| orchestration (TM1 18.4M + TM2 15.2M + PM 34.7M) | 0.068 B |
+| **ADA total** | **5.63 B** (active/query: ~4.0 B language, ~5.6 B math) |
+
+Two honest corrections to earlier framing:
+1. **"ADA beats the 3B" is not an efficiency win** — ADA (5.63 B) is 1.8× the 3B. The
+   genuine size comparison is vs the 7.6 B (ADA = 0.74×): competitive, wins math, fits
+   bf16 where the 7B doesn't. Real but modest.
+2. **Param-counting is the monolith's frame, not ADA's.** ADA's weights are pure
+   **fluid intelligence (Gf)** — reasoning, language, executive control. A monolith's
+   weights must also carry its **crystallized intelligence (Gc)**: every fact it knows
+   is paid for in parameters and frozen at training time. ADA's Gc lives in **ICE** and
+   grows with **zero parameter growth**. The fight vs bigger monoliths is not
+   5.6B-vs-7.6B — it is *Gf-core + unbounded external Gc* vs *fixed weights carrying
+   both*. Measured on the knowledge axis below.
+
+## The knowledge axis — crystallized intelligence (ICE), live: ADA 80% vs monolith 0%
+
+Setup: ADA's **isolated** ICE live (graphiti `:8004`, in-repo Kuzu store,
+`scripts/start_ice.ps1`); 10 private, post-cutoff project facts seeded as episodes;
+10 PT-BR questions, word-boundary span scoring (`scripts/eval_knowledge.py`).
+These facts exist in **no model's weights** — only in ICE.
+
+| | knowledge | how it answers |
+|---|---|---|
+| **ADA (ICE recall → M1)** | **8/10 = 80%** | retrieves from Gc, verbalizes via Gf |
+| Qwen2.5-7B monolith | **0/10 = 0%** | confabulates from parametric Gc (Cyberpunk 2077, Star Wars, fake dates) |
+
+This is the axis where **no monolith size helps** — a 70B would also score 0 (the facts
+aren't in any weights), and acquiring them costs a monolith a retraining run. ADA
+acquired them with **zero parameter growth and zero training** — a memory write.
+Objective 1 (knowledge decoupled, by construction) and Objective 3 (adapt without
+growing) measured together on a live store.
+
+**Failure decomposition (the honest part):**
+- Stored-and-retrieved facts: **8/8 correct (100%)** — the recall→M1 path is sound.
+- 1 miss = **ingestion drop**: the LLM extractor refused one fact shape (person-title,
+  "Samael é o comandante") across **three** ingestion attempts → ICE needs a
+  **write-verify curator loop** (probe after write; re-ingest/rephrase what's missing).
+- 1 miss = **retrieval-ranking sensitivity**: the GPU fact was in the store but not
+  retrieved for that phrasing; M1 then **confabulated** an exact-looking value
+  ("GPU 4827") from the wrong recalled facts — the synthesis-bottleneck lesson again,
+  in the knowledge domain: exact symbols must be **copied** from recalled facts, and
+  M1 should be instructed to **abstain** when recall comes back empty/irrelevant.
+- Ops note: gateway extraction is slow (~20 s/LLM call ⇒ minutes/episode) — batch
+  facts per episode; client read-timeout must be generous (the 20 s default dies).
+
 ## Honest caveats
 
 - **Small N (40)** — differences are suggestive; ADA-vs-M2 is within noise. The firm

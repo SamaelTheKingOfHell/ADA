@@ -9,7 +9,9 @@ is validated on **decoded output** before the next phase begins.
 - [x] Python package skeleton: config, representation, ICE client, adapter/PM
       modules, pipeline + eval harness (interfaces real; trained parts flagged)
 - [x] Smoke test: adapter encode/decode, PM route/gate/synthesis, alignment, ICE parsing
-- [ ] ICE client wired to the **live** Letta + Graphiti daemons (`ada health` green)
+- [x] ICE client wired to a **live, ADA-isolated** Graphiti daemon (`:8004`, in-repo
+      Kuzu store via `scripts/start_ice.ps1`); seed→recall verified end-to-end.
+      Letta (`:8285`) optional — the recall path doesn't need it.
 
 ## Phase 1: Specialists (distilled)
 - [x] Frozen specialist wrappers + hidden-state extraction (`ada/specialists`)

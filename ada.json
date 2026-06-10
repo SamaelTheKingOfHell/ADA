@@ -7,7 +7,7 @@
     "use_gateway": false,
     "delegator_url": "",
     "letta_url": "http://127.0.0.1:8285",
-    "graphiti_url": "http://127.0.0.1:8002",
+    "graphiti_url": "http://127.0.0.1:8004",
     "session_id": "ada-private"
   }
 }

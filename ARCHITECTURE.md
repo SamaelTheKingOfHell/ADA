@@ -26,7 +26,7 @@ swappable**, and let a separate orchestrator combine them.
 |---|---|---|
 | **M1 — Language** | NL understanding & generation (PT-BR). Nuance, phrasing. | Dense / continuous |
 | **M2 — Logic** | Formal/symbolic reasoning, math, validity. Precision. | Discrete / symbolic |
-| **ICE — Knowledge** | External knowledge = the Imperial Memory Fabric (§7). | Retrieved text + graph facts |
+| **ICE — Crystallized intelligence** | All *accumulated* knowledge/experience/skills — grows with zero parameter growth (§7). | Retrieved text + graph facts |
 | **PM — Orchestrator** | Routes, sequences, assembles. Also the **memory controller**. | Shared tokens (§5) |
 | **Adapters (TM1, TM2…)** | Map each specialist ↔ shared representation. Small, swappable. | — |
 
@@ -179,16 +179,28 @@ final ordered sequence, sourced from the specialists and decoded to text.
 
 ---
 
-## 7. ICE = Imperial Memory Fabric  ⚠ PRIVATE / TRADE SECRET
+## 7. ICE = Crystallized Intelligence  ⚠ PRIVATE / TRADE SECRET
 
-ICE is **not** bespoke and **not** the retired `palace-memory-rag` (TF-IDF, destroyed)
-or Cognee (removed from the palace). ICE = the Empire's deployed **Letta + Graphiti
-Hive RAG**, plus a private **custom combination** layer over them.
+ICE is ADA's **crystallized intelligence** — Cattell's Gc, engineered. The frozen
+weights (M1, M2, PM, adapters) are pure **fluid intelligence** (Gf): the general
+ability to reason over and verbalize whatever is in front of them. Everything
+*accumulated* — facts, experience, learned skills — lives in ICE and **grows without
+adding a single parameter**. A monolith pays for both in weights and must retrain to
+learn; ADA's weights buy only Gf, and Gc is a memory write. (The name is literal:
+ice is crystallized water.)
 
-| System | Port / API | Role |
-|---|---|---|
-| **Letta** | `8283` · `/v1/agents` | Stateful operational recall; self-editing agent memory |
-| **Graphiti** | `8000` · `/v1/search`, `/v1/sessions/{id}/episodes`, `/v1/sessions/{id}/graph` | Temporal knowledge graph; entities + relationships, time-aware. Needs Neo4j/FalkorDB + an LLM for entity extraction |
+Substrate: **not** bespoke, **not** the retired `palace-memory-rag` (TF-IDF, destroyed),
+not Cognee. ICE = the Empire's **Letta + Graphiti** stack, plus a private **custom
+combination** layer — but always **ADA's own isolated instances and store**:
+
+| System | Empire (off-limits) | **ADA (isolated)** | Role |
+|---|---|---|---|
+| **Graphiti** | `:8000` | **`:8004`** → `memory/ada_graphiti_kuzu.db` (embedded Kuzu, in-repo) | Temporal knowledge graph; the recall path (`/v1/search`, `/v1/sessions/{id}/episodes`) |
+| **Letta** | `:8283` | **`:8285`** (optional; not needed for recall) | Stateful operational recall; self-editing agent memory |
+| *(8002)* | Empire's `letta_oai_shim` | **never reuse** | — |
+
+Launch ADA's instance: `scripts/start_ice.ps1` (forces the private Kuzu path even if
+the shared `.env` says otherwise).
 
 - **Access:** ADA's ICE adapter is a **Python HTTP client** to the **Delegator
   memory gateway** (`PalaceMemoryFactory` / `SharedMemoryService`, port 4827) or

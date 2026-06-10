@@ -44,19 +44,18 @@ class GraphitiClient:
             return False
 
     # ── ingest (write) ───────────────────────────────────────────────
-    def add_episode(self, text: str, name: str | None = None) -> dict[str, Any]:
+    def add_episode(self, text: str, timestamp: str | None = None) -> dict[str, Any]:
         """Add an episode to the session graph (LLM extracts entities/relationships)."""
-        payload: dict[str, Any] = {"content": text}
-        if name:
-            payload["name"] = name
+        payload: dict[str, Any] = {"text": text}
+        if timestamp:
+            payload["timestamp"] = timestamp
         r = self._client.post(f"/v1/sessions/{self.session_id}/episodes", json=payload)
         r.raise_for_status()
         return r.json()
 
     # ── retrieve (read) ──────────────────────────────────────────────
     def search(self, query: str, top_k: int = 5) -> list[KnowledgeChunk]:
-        r = self._client.post("/v1/search", json={"query": query, "top_k": top_k,
-                                                   "session_id": self.session_id})
+        r = self._client.post("/v1/search", json={"query": query, "limit": top_k})
         r.raise_for_status()
         return self._to_chunks(r.json(), top_k)
 
@@ -66,8 +65,13 @@ class GraphitiClient:
         if isinstance(rel, str):
             return rel
         if isinstance(rel, dict):
+            # The daemon puts the human-readable edge fact in attributes.fact;
+            # source/target are node UUIDs (useless as text). Prefer the fact.
+            fact = (rel.get("attributes") or {}).get("fact") or rel.get("fact")
+            if fact:
+                return str(fact)
             s = rel.get("source") or rel.get("subject") or rel.get("from") or "?"
-            p = rel.get("name") or rel.get("predicate") or rel.get("fact") or "—"
+            p = rel.get("relationship") or rel.get("name") or rel.get("predicate") or "—"
             o = rel.get("target") or rel.get("object") or rel.get("to") or "?"
             return f"{s} {p} {o}".strip()
         return str(rel)
@@ -86,8 +90,6 @@ class GraphitiClient:
                     text=t,
                     score=float(rels[i].get("score", 0.0)) if isinstance(rels[i], dict) else 0.0,
                     source="graphiti",
-                    relationships=[t],
-                    entities=ent_names,
                 )
                 for i, t in enumerate(rel_texts[:top_k])
             ]

@@ -44,3 +44,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# ADA-private crystallized store (Kuzu db + daemon logs)
+/memory/

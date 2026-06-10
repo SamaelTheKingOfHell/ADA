@@ -5,24 +5,25 @@
 ## 1. Memory compartmentalization (NON-NEGOTIABLE)
 
 ADA must **never** read or write the Empire's shared hive mind. It uses the same
-memory *software* (Letta + Graphiti) but **its own isolated instances and database**.
+memory *software* (Letta + Graphiti, embedded **Kuzu** graph store — not Neo4j) but
+**its own isolated instance and database file**.
 
 | | Empire (shared) | **ADA (isolated)** |
 |---|---|---|
-| Letta | `:8283` | **`:8285`** |
-| Graphiti | `:8000` | **`:8002`** |
-| Neo4j DB | default `:7687` / db `neo4j` | **separate DB `ada` (or instance `:7688`)** |
+| Graphiti (ICE recall path) | `:8000` → `ai-memory-venv/graphiti_kuzu.db` | **`:8004`** → **`<ADA>/memory/ada_graphiti_kuzu.db`** |
+| Letta | `:8283` | **`:8285`** (optional; recall doesn't need it) |
+| Letta OpenAI shim | `:8002` (Empire's — **never reuse this port**) | — |
 | Delegator memory gateway | `:4827` | **not used** (`use_gateway: false`) |
 | Session namespace | empire | **`ada-private`** |
 
 Enforced by `ada.json` (`ice.use_gateway = false`, ADA-only ports). `ada/serve.py`
 asserts `use_gateway == false` at startup and refuses to run otherwise.
 
-**To run ADA's memory** (separate from the Empire's daemons):
-- Start a **second** Letta on `:8285` with its own storage dir.
-- Start a **second** Graphiti on `:8002` pointing at a **separate Neo4j database**
-  (`NEO4J_DATABASE=ada`) or a separate Neo4j instance on `:7688`.
-- Never point ADA at `:8283` / `:8000` / `:7687-empire-db`.
+**To run ADA's memory:** `powershell -ExecutionPolicy Bypass -File scripts/start_ice.ps1`
+— launches a second `graphiti_server` on `:8004` from the shared venv, with
+`GRAPHITI_KUZU_DB` **forced** to ADA's in-repo file (after the shared `.env` loads, so
+it can't be redirected). Seed/inspect with `scripts/eval_knowledge.py --mode seed|check`.
+Never point ADA at `:8283` / `:8000` / the Empire's Kuzu file.
 
 ## 2. Delegator hookup (for when ADA is ready to chat)
 

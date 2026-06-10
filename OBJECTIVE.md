@@ -14,6 +14,16 @@ Small models learn the *general skill of handling information* — basic cogniti
 while the heavy, brittle content (formal logic, world knowledge) lives **outside**
 them, in modular, swappable parts. We scale the **organization**, not the **size**.
 
+In psychology's terms (Cattell): ADA splits **fluid intelligence (Gf)** from
+**crystallized intelligence (Gc)**. The frozen weights — M1, M2, PM — are pure Gf:
+reasoning, language, executive control. **ICE is the Gc**: everything accumulated —
+facts, experience, learned skills — living outside the weights and growing **without
+adding a single parameter**. A monolith fuses both into weights, so every fact it
+knows is paid for in parameters and frozen at training time. That is why counting
+ADA's params against a monolith's is the wrong comparison: the monolith's weights
+must carry Gf *and* Gc; ADA's carry only Gf, and its Gc is unbounded. Mirroring
+human development: fluid ability plateaus, crystallized keeps growing for decades.
+
 The goal is **not to replace large models** — it is to deliver **comparable capability
 at a fraction of the inference cost.** A monolith that can do language *and* logic *and*
 recall must be huge, and pays for all of it on every token. ADA activates only the small
@@ -95,7 +105,7 @@ specialist only when quality demands it.**
 | Objective | The test |
 |---|---|
 | **1 — Decoupling** | Upgrade/replace any module (knowledge, logic, language) with **adapter-only** retraining; the rest untouched. Knowledge updates with no retraining at all. |
-| **2 — Capability per compute** | Matches a large generalist's **breadth** (language + logic + knowledge) at a **fraction of per-query compute / VRAM / latency** — running on hardware a matching monolith can't fit. |
+| **2 — Capability per compute** | Matches a large generalist's **breadth** (language + logic + **knowledge**) at a **fraction of per-query compute / VRAM / latency** — running on hardware a matching monolith can't fit. The knowledge axis is where ADA *fights back*: Gc recall beats parametric memory at any monolith size. |
 | **3 — Adapt without growth** | Teach ADA a **new skill** (e.g. basic coding) with **only a recipe + knowledge in memory** — no PM retraining, no new model — and reach usable quality. |
 
 ---
