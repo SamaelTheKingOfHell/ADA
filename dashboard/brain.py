@@ -98,7 +98,10 @@ class Brain:
     def _ensure_deliberator(self):
         if getattr(self, "_delib", None) is None:
             from ada.executive import Deliberator
-            self._delib = Deliberator(self._ensure().p)
+            from ada.ice.reranker import GatewayReranker
+            # deliberate mode opts into retrieve-then-rerank (quality over speed;
+            # identity-order fallback if the gateway is down)
+            self._delib = Deliberator(self._ensure().p, reranker=GatewayReranker())
             self._think: dict[str, object] = {}
         return self._delib
 

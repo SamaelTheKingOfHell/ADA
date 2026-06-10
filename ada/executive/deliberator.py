@@ -68,10 +68,11 @@ class Deliberation:
 
 class Deliberator:
     def __init__(self, pipeline, strategies_dir: str | Path = STRATEGIES_DIR,
-                 embed_fn=None) -> None:
+                 embed_fn=None, reranker=None) -> None:
         self.p = pipeline                      # m1, m2, memory (the frozen primitives)
         self.assembler = TokenAssembler(pipeline.m1)
         self.registry = StrategyRegistry.from_dir(strategies_dir, embed_fn)
+        self.reranker = reranker               # optional retrieve-then-rerank (opt-in)
 
     # ── lifecycle ────────────────────────────────────────────────────
     def start(self, query: str) -> Deliberation:
@@ -124,14 +125,20 @@ class Deliberator:
         step.output = subs
 
     def _op_recall(self, d: Deliberation, step: Step) -> None:
+        overfetch = 12 if self.reranker else 4   # retrieve-then-rerank: cast wider
         seen, evid, confs, ids = set(), [], [], []
         for q in [d.query] + d.state["subqueries"]:
-            for b in self.p.memory.beliefs.search(q, top_k=4):
+            for b in self.p.memory.beliefs.search(q, top_k=overfetch):
                 if b["id"] not in seen:
                     seen.add(b["id"])
                     evid.append(b["text"])
                     confs.append(b["confidence"])
                     ids.append(b["id"])
+        if self.reranker and len(evid) > 4:      # cross-scorer reorders; top slice wins
+            order = self.reranker.rerank(d.query, evid, top_k=6)
+            evid = [evid[i] for i in order]
+            confs = [confs[i] for i in order]
+            ids = [ids[i] for i in order]
         d.state["evidence"], d.state["evidence_conf"] = evid, confs
         d.state["evidence_ids"] = ids
         step.output = [f"{t}  (confiança: {confidence_word(c)})"

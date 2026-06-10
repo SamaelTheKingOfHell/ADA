@@ -13,3 +13,4 @@ calibrated beliefs (two layers) + autobiography + graph/daemon clients.
 | `graphiti_client.py` | Graphiti daemon client (`/v1/search`, episodes, graph). Verified routes. |
 | `letta_client.py` | Letta server client (`/v1/agents`, archival recall). Optional. |
 | `delegator_gateway.py` | Delegator memory gateway (candidate-queue writes). Unused when compartmentalized. |
+| `reranker.py` | Gateway retrieve-then-rerank (opt-in, deliberate path): over-fetch candidates, one chat-scored rerank via Nemotron chain (prefers `llama-nemotron-rerank-vl-1b-v2`, auto-activates when listed), identity-order on failure. |
