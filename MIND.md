@@ -1,7 +1,9 @@
 # ADA — The Mind Plan (v1)
 
 > **CONFIDENTIAL — Imperial Trade Secret.**
-> Design document — **approved direction, nothing here is implemented yet.**
+> Design document — approved direction. **Status: Phase 1 (Memory, §A–§D) IMPLEMENTED**
+> (`ada/ice/belief_store.py`, `episodes.py`, `embedder.py`, fabric rewrite; 25/25 tests in
+> `scripts/test_mind_memory.py`). Phases 2–4 (executive, senses, sleep) remain design.
 > Scope: autobiographical memory, calibrated belief, memory hygiene, hybrid retrieval,
 > senses (vision/hearing), and moving *reasoning* into the executive (PM).
 > Source decisions: Commander session 2026-06-10.

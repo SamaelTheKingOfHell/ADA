@@ -87,5 +87,18 @@ is validated on **decoded output** before the next phase begins.
       Found ICE needs two stores: facts→graph, procedures→**verbatim passages**
       (`ada/ice/passage_store.py`) — Graphiti drops formulas. See RESULTS.md.
 - [ ] Grounding fix: extend the **copy-doctrine to recalled facts** (copy retrieved
-      symbols; abstain on empty recall) — closes coding's 3 prior-fallback misses — and a
-      **write-verify curator** (probe after ingest; re-seed drops).
+      symbols) — closes coding's 3 prior-fallback misses. (Abstain-on-empty-recall is DONE
+      via the belief-store context instruction.)
+
+## Phase M: The Mind (MIND.md) — memory → executive → senses → sleep
+- [x] **M1 — Memory (Phase 1 IMPLEMENTED, 25/25 tests)**: belief store (confidence ∈
+      (0,1) by construction, source priors, dedup-corroboration, contradiction links,
+      whole-unit procedures, write-verify, hybrid lexical+multilingual retrieval);
+      autobiographical Layer 2 (episodes + on-the-fly distillation + correction
+      feedback); wipe/sandbox for baby-vs-experiential A/B; console: Experience tab,
+      belief badges, observe trace. `scripts/test_mind_memory.py`.
+- [ ] **M2 — Executive**: deliberation loop in the PM (decompose→gather→test→assemble),
+      reasoning recipes in ICE, manual step-through thinking mode in the console.
+- [ ] **M3 — Senses**: M4 ears (local ASR → belief confidence), then M3 eyes (small VLM).
+- [ ] **M4 — Sleep**: consolidation/forgetting cycle, L2→L1 promotion, graph curator
+      (write-verify on the slow path), GRPO step-tuning.

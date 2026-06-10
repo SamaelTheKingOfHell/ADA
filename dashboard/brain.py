@@ -2,15 +2,16 @@
 
 Exposes ADA's internals so you can *watch her think* and *teach her like a child*:
 
-  status()        — component + ICE health (no GPU; instant)
-  teach(text)     — write a fact/procedure to ICE, verbatim, recallable NOW (no GPU)
-  memory()        — everything she has been taught (no GPU)
-  chat(text)      — run the real pipeline and return the answer + a full brain TRACE
-                    (recipe scores, ICE recall, M2 solution, the copied span). Lazy-loads
-                    the frozen core on first call.
+  status()            — components, ICE health, belief/episode counts (no GPU)
+  teach(text)         — explicit lesson → CORE layer, write-verified (no GPU)
+  memory()            — her beliefs (confidence, layer, conflicts) (no GPU)
+  episodes()          — her autobiography (no GPU)
+  set_experience(on)  — Layer 2 sandbox toggle (A/B: baby vs experiential ADA)
+  wipe_experience()   — archive Layer 2 (never deletes)
+  chat(text)          — the real pipeline + full brain TRACE; afterwards she OBSERVES
+                        the exchange (episode + self-distilled experience beliefs).
 
-COMPARTMENTALIZED: only ADA's own components (ICE :8004, its passage store). Never the
-Empire's shared hive mind (asserts use_gateway == false).
+COMPARTMENTALIZED: only ADA's own components. Never the Empire's hive mind.
 """
 
 from __future__ import annotations
@@ -29,20 +30,19 @@ class Brain:
 
     # ── light paths (no GPU) ─────────────────────────────────────────
     def status(self) -> dict:
-        passages = self._mem.passages.all()
-        subjects: dict[str, int] = {}
-        for r in passages:
-            subjects[r["subject"]] = subjects.get(r["subject"], 0) + 1
+        h = self._mem.health()
         return {
             "ready": self._orch is not None,
             "brain_loaded": self._orch is not None,
-            "ice": self._mem.health(),
+            "ice": {k: h[k] for k in ("gateway", "graphiti", "letta")},
+            "beliefs": h["beliefs"],
+            "episodes": h["episodes"],
+            "experience_enabled": h["experience_enabled"],
             "graphiti_url": self.cfg.ice.graphiti_url,
             "session": self.cfg.ice.session_id,
             "m1": self.cfg.specialists.m1_model,
             "m2": self.cfg.specialists.m2_model,
-            "memory_items": len(passages),
-            "subjects": subjects,
+            "memory_items": h["beliefs"]["total"],
         }
 
     def teach(self, text: str, kind: str = "auto", subject: str = "taught") -> dict:
@@ -55,16 +55,34 @@ class Brain:
 
     def memory(self, query: str = "", limit: int = 200) -> dict:
         if query.strip():
-            hits = self._mem.passages.search(query, top_k=limit)
-            return {"query": query, "items": [{"subject": "", "text": t} for t in hits]}
-        rows = self._mem.passages.all()[-limit:]
-        return {"query": "", "items": rows}
+            items = self._mem.beliefs.search(query, top_k=limit)
+        else:
+            items = sorted(self._mem.beliefs.all(), key=lambda b: b["first_seen"])[-limit:]
+        return {"query": query, "items": [
+            {"text": b["text"], "subject": b.get("subject", ""), "layer": b["layer"],
+             "kind": b["kind"], "source": b["source"],
+             "confidence": round(b["confidence"], 2),
+             "conflicts": len(b.get("contradicts", []))}
+            for b in items]}
+
+    def episodes(self, limit: int = 50) -> dict:
+        return {"items": self._mem.episodes.recent(limit),
+                "experience_enabled": self._mem.experience_enabled}
+
+    def set_experience(self, enabled: bool) -> dict:
+        self._mem.experience_enabled = bool(enabled)
+        return {"experience_enabled": self._mem.experience_enabled}
+
+    def wipe_experience(self) -> dict:
+        return self._mem.wipe_experience()
 
     # ── heavy path (GPU) ─────────────────────────────────────────────
     def _ensure(self):
         if self._orch is None:
             from ada.skills.orchestrator import RecipeOrchestrator
             self._orch = RecipeOrchestrator.from_config(self.cfg, weights_dir=self.weights_dir)
+            self._orch.p.memory = self._mem   # one mind: pipeline shares THIS fabric
+            self._orch.executor.p.memory = self._mem
         return self._orch
 
     def chat(self, text: str, max_new_tokens: int = 256) -> dict:
@@ -83,6 +101,16 @@ class Brain:
         out = orch.executor.run(text, recipe, max_new_tokens=max_new_tokens, trace=trace)
         ice = trace.get("knowledge") or ""
         ice_lines = [ln[2:] for ln in ice.splitlines() if ln.startswith("- ")]
+
+        # recall confidence = strongest belief she used (None if no recall)
+        used = [b for b in self._mem.beliefs.all()
+                if b["id"] in self._mem._last_recall_ids]
+        conf = round(max((b["confidence"] for b in used), default=0.0), 2) if used else None
+
+        # she OBSERVES the exchange — the self-actualizing Layer-2 loop
+        obs = self._mem.observe(who="commander", said=text, my_answer=out["answer"],
+                                skill=recipe.name, my_confidence=conf)
+
         return {
             "answer": out["answer"],
             "trace": {
@@ -90,10 +118,13 @@ class Brain:
                 "skill_score": round(score, 3),
                 "all_scores": scores,
                 "plan": recipe.plan,
-                "used_ice": bool(ice),
+                "used_ice": bool(ice_lines),
                 "ice_recall": ice_lines,
+                "recall_confidence": conf,
                 "used_m2": out["used_m2"],
                 "m2_solution": (trace.get("m2_solution") or "")[:400],
                 "copied_span": trace.get("copied_span"),
+                "observed": {"distilled": obs["distilled"], "feedback": obs["feedback"],
+                             "experience_enabled": obs["experience_enabled"]},
             },
         }

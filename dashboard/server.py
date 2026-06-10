@@ -62,6 +62,8 @@ def build_handler(brain):
                 from urllib.parse import urlparse, parse_qs
                 q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
                 return self._json(200, brain.memory(q))
+            if self.path.startswith("/api/episodes"):
+                return self._json(200, brain.episodes())
             return self._json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -78,6 +80,11 @@ def build_handler(brain):
                         return self._json(400, {"error": "empty"})
                     return self._json(200, brain.chat(
                         text, max_new_tokens=int(req.get("max_new_tokens", 256))))
+                if self.path == "/api/experience":   # Layer-2 sandbox toggle (A/B)
+                    return self._json(200, brain.set_experience(
+                        bool(self._body().get("enabled", True))))
+                if self.path == "/api/wipe_experience":
+                    return self._json(200, brain.wipe_experience())
                 return self._json(404, {"error": "not found"})
             except Exception as e:  # never crash the console on a bad request
                 return self._json(500, {"error": f"{type(e).__name__}: {e}"})

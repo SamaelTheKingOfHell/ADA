@@ -104,15 +104,31 @@
     <div class="col right">
       <div class="tabs">
         <div class="tab on" id="b-brain" onclick="setRight('brain')">🧩 Brain</div>
-        <div class="tab" id="b-mem" onclick="setRight('mem')">📚 Crystallized memory</div>
+        <div class="tab" id="b-mem" onclick="setRight('mem')">📚 Beliefs</div>
+        <div class="tab" id="b-exp" onclick="setRight('exp')">📖 Experience</div>
       </div>
       <div class="brain" id="brainPane">
         <div class="empty">Her brain trace appears here once you ask something.</div>
       </div>
       <div class="brain" id="memPane" style="display:none">
-        <input class="memsearch" id="memSearch" placeholder="search what she knows…"
+        <input class="memsearch" id="memSearch" placeholder="search what she believes…"
           oninput="loadMem(this.value)">
         <div id="memList"></div>
+      </div>
+      <div class="brain" id="expPane" style="display:none">
+        <div class="card">
+          <h3>Layer 2 — self-actualizing autobiography</h3>
+          <div style="display:flex;gap:8px;align-items:center;font-size:12.5px">
+            <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+              <input type="checkbox" id="expToggle" checked onchange="toggleExp(this.checked)">
+              experience layer ON (uncheck = baby ADA, for A/B)
+            </label>
+            <div class="grow"></div>
+            <button class="speakbtn" style="color:var(--bad);border-color:var(--bad)"
+              onclick="wipeExp()">wipe (archive)</button>
+          </div>
+        </div>
+        <div id="epList"></div>
       </div>
     </div>
   </div>
@@ -136,9 +152,12 @@ function setMode(m){
 function setRight(r){
   $('#b-brain').classList.toggle('on', r==='brain');
   $('#b-mem').classList.toggle('on', r==='mem');
+  $('#b-exp').classList.toggle('on', r==='exp');
   $('#brainPane').style.display = r==='brain'?'flex':'none';
   $('#memPane').style.display = r==='mem'?'flex':'none';
+  $('#expPane').style.display = r==='exp'?'flex':'none';
   if(r==='mem') loadMem($('#memSearch').value);
+  if(r==='exp') loadEpisodes();
 }
 
 function bubble(cls, html){
@@ -187,22 +206,54 @@ function renderBrain(q, t){
     <div class="chips" style="margin-top:9px">${(t.plan||[]).map(o=>`<span class="chip ${(o==='solve'&&t.used_m2)||(o==='recall'&&t.used_ice)?'on':''}">${o}</span>`).join('')}</div></div>`);
   // ICE
   const ice = (t.ice_recall||[]);
-  p.insertAdjacentHTML('beforeend', `<div class="card"><h3>② Crystallized recall (ICE)</h3>
+  p.insertAdjacentHTML('beforeend', `<div class="card"><h3>② Crystallized recall (ICE)
+      ${t.recall_confidence!=null?`<span style="color:${confColor(t.recall_confidence)};font-family:var(--mono)"> conf ${t.recall_confidence}</span>`:''}</h3>
     ${ice.length? ice.map(x=>`<div class="recall">${esc(x)}</div>`).join('')
-      : `<div class="think">— nothing recalled for this query —</div>`}</div>`);
+      : `<div class="think">— nothing recalled; she should say she doesn't know —</div>`}</div>`);
   // M2 + copy
   if(t.used_m2){
     p.insertAdjacentHTML('beforeend', `<div class="card"><h3>③ Logic specialist (M2) → copy</h3>
       <div class="mono">${esc(t.m2_solution||'')}</div>
       ${t.copied_span!=null?`<div class="copybadge">copied exactly: ${esc(t.copied_span)}</div>`:''}</div>`);
   }
+  // observation (Layer 2 — what she just learned from the exchange)
+  const o = t.observed||{};
+  p.insertAdjacentHTML('beforeend', `<div class="card"><h3>④ She observes (autobiography)</h3>
+    ${o.experience_enabled===false?`<div class="think">experience layer OFF (baby ADA)</div>`:
+      `${o.feedback?`<div style="color:var(--bad);font-size:12.5px">she registered a correction — beliefs she used were weakened</div>`:''}
+       ${(o.distilled||[]).length? o.distilled.map(x=>`<div class="recall" style="border-left-color:var(--ok)">🧠 ${esc(x)}</div>`).join('')
+         :`<div class="think">episode recorded; nothing new distilled</div>`}`}</div>`);
 }
 
+function confColor(c){ return c>=0.8?'var(--ok)':(c>=0.55?'var(--warn)':'var(--bad)'); }
 async function loadMem(q){
   const r = await jget('/api/memory'+(q?('?q='+encodeURIComponent(q)):''));
   $('#memList').innerHTML = (r.items&&r.items.length)
-    ? r.items.slice().reverse().map(it=>`<div class="memrow">${it.subject?`<span class="sub">${esc(it.subject)}</span> `:''}${esc(it.text)}</div>`).join('')
+    ? r.items.slice().reverse().map(it=>`<div class="memrow">
+        <span class="sub" style="color:${it.layer==='experience'?'var(--copy)':'var(--acc2)'}">${it.layer==='experience'?'EXP':'CORE'}</span>
+        <b style="color:${confColor(it.confidence)};font-family:var(--mono);font-size:11px"> ${it.confidence}</b>
+        ${it.conflicts?` <span style="color:var(--bad);font-size:11px">⚡${it.conflicts}</span>`:''}
+        ${esc(it.text)}</div>`).join('')
     : `<div class="empty">nothing taught yet — switch to Teach mode and tell her something.</div>`;
+}
+
+async function loadEpisodes(){
+  const r = await jget('/api/episodes');
+  $('#expToggle').checked = !!r.experience_enabled;
+  $('#epList').innerHTML = (r.items&&r.items.length)
+    ? r.items.slice().reverse().map(e=>`<div class="memrow">
+        <span class="sub">${new Date(e.ts*1000).toLocaleTimeString()}</span>
+        ${e.feedback?`<span style="color:var(--bad);font-size:11px"> ✗ ${esc(e.feedback)}</span>`:''}
+        <div><b>${esc(e.who)}:</b> ${esc(e.said)}</div>
+        ${e.my_answer?`<div style="color:var(--dim)"><b>eu:</b> ${esc(e.my_answer.slice(0,120))}</div>`:''}
+        ${(e.distilled||[]).length?`<div style="color:var(--ok);font-size:11.5px">🧠 aprendi: ${e.distilled.map(esc).join(' · ')}</div>`:''}
+      </div>`).join('')
+    : `<div class="empty">no episodes yet — talk to her.</div>`;
+}
+async function toggleExp(on){ await jpost('/api/experience',{enabled:on}); refreshStatus(); }
+async function wipeExp(){
+  if(!confirm('Archive her experience layer (beliefs + autobiography)? This resets her to baby ADA. Nothing is deleted.')) return;
+  await jpost('/api/wipe_experience',{}); loadEpisodes(); loadMem(''); refreshStatus();
 }
 
 async function refreshStatus(){
@@ -211,7 +262,9 @@ async function refreshStatus(){
     const iceUp = s.ice && (s.ice.graphiti || s.ice.letta);
     $('#ice').innerHTML = `<span class="dot" style="background:${iceUp?'var(--ok)':'var(--bad)'}"></span>ICE`;
     $('#brain').innerHTML = `<span class="dot" style="background:${s.brain_loaded?'var(--ok)':'var(--warn)'}"></span>brain ${s.brain_loaded?'live':'idle'}`;
-    $('#mem').textContent = `memory ${s.memory_items}`;
+    const b = s.beliefs||{};
+    $('#mem').textContent = `beliefs ${b.core||0}+${b.experience||0} · ep ${s.episodes||0}` +
+      (s.experience_enabled===false?' · L2 OFF':'') + (b.conflicts?` · ⚡${b.conflicts}`:'');
   }catch(e){}
 }
 
