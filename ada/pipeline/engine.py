@@ -47,6 +47,12 @@ class ADAPipeline:
         from ada.specialists import M1LanguageSpecialist, M2LogicSpecialist
 
         cfg = config or ADAConfig.default()
+        if cfg.runtime.device == "cuda" and not torch.cuda.is_available():
+            # CPU hosts (e.g. a sleeping HF Space tier): degrade, don't die.
+            # bf16 matmuls are pathological on CPU — use fp32 there.
+            print("[ADA] no CUDA — falling back to CPU/float32")
+            cfg.runtime.device = "cpu"
+            cfg.runtime.train_dtype = "float32"
         dtype = getattr(torch, cfg.runtime.train_dtype)
 
         m1 = M1LanguageSpecialist(cfg.specialists.m1_model, cfg.runtime.device,

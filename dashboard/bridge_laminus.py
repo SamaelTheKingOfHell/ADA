@@ -25,6 +25,8 @@ prompts, or M2 internals. Weights and memory never leave the machine.
 from __future__ import annotations
 
 import argparse
+import os
+import socket
 import sys
 import threading
 import time
@@ -40,6 +42,7 @@ DB_URL = "https://laminus-secret-gateway-260606-default-rtdb.firebaseio.com"
 BASE = "laminus/v1/meme"
 HEARTBEAT_S = 30
 BRANDING = {"name": "ADA", "prompt": "Fale com a ADA…"}
+HOST = os.environ.get("ADA_BRIDGE_NAME") or socket.gethostname()
 
 # the slice of the brain trace the remote console renders — everything else
 # (prompts, belief recall dumps, M2 solutions) stays on this machine
@@ -76,10 +79,31 @@ class Bridge:
                              "feedback": obs.get("feedback")}
         return {"answer": r.get("answer", ""), "trace": trace}
 
+    def _claim(self, rid: str) -> bool:
+        """Atomically claim a queued request — when this PC's bridge and the HF
+        Space's bridge are BOTH online, exactly one answers. (A bridge that dies
+        mid-claim orphans the request; the page just shows it unanswered.)"""
+        won = {"ok": False}
+
+        def tx(cur):
+            if cur == "queued":
+                won["ok"] = True
+                return f"claimed:{HOST}"
+            won["ok"] = False
+            return cur          # someone else's — leave untouched (None aborts)
+
+        try:
+            self.db.reference(f"{BASE}/requests/{rid}/status").transaction(tx)
+        except Exception:
+            return False
+        return won["ok"]
+
     def _process(self, rid: str, req: dict) -> None:
         if rid in self.seen or not isinstance(req, dict):
             return
         self.seen.add(rid)
+        if req.get("status") != "queued" or not self._claim(rid):
+            return
         kind = req.get("kind", "chat")
         text = (req.get("text") or "").strip()
         print(f"  ◀ {kind}: {text[:80]}")

@@ -1,0 +1,7 @@
+torch
+transformers>=4.51
+huggingface_hub
+firebase-admin
+requests
+httpx
+fastembed
