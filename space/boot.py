@@ -26,6 +26,16 @@ print("[boot] pulling ADA from the hub (private)…")
 snapshot_download(REPO, local_dir=".",
                   allow_patterns=["models/**", "memory/**", "ada.json"])
 
+# resume THIS body's last life: the auto-backup pushes memory to
+# memory/live/hf-space/, so overlaying it makes cloud memory persistent
+# across restarts (no longer just an ephemeral snapshot)
+live = Path("memory/live/hf-space")
+if live.is_dir():
+    import shutil
+    for f in live.glob("*"):
+        shutil.copy2(f, Path("memory") / f.name)
+    print(f"[boot] resumed previous cloud life ({len(list(live.glob('*')))} files)")
+
 sa = os.environ.get("LAMINUS_SA_JSON", "")
 if sa.strip():
     Path("secrets").mkdir(exist_ok=True)

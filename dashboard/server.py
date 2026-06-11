@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -26,7 +28,7 @@ except Exception:
 _HERE = Path(__file__).resolve().parent
 
 
-def build_handler(brain):
+def build_handler(brain, backup=None):
     index_html = (_HERE / "index.html").read_text(encoding="utf-8")
 
     class Handler(BaseHTTPRequestHandler):
@@ -64,6 +66,16 @@ def build_handler(brain):
                 return self._json(200, brain.memory(q))
             if self.path.startswith("/api/episodes"):
                 return self._json(200, brain.episodes())
+            if self.path == "/api/backup" and backup:   # ⬇ her whole mind, zipped
+                body = backup.zip_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Disposition",
+                                 f'attachment; filename="ada-mind-{int(time.time())}.zip"')
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             return self._json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -80,6 +92,8 @@ def build_handler(brain):
                     return self._json(200, brain.route(self._body().get("text", "")))
                 if self.path == "/api/power":   # wake / sleep the heavy core
                     return self._json(200, brain.power(bool(self._body().get("on", True))))
+                if self.path == "/api/backup/push" and backup:   # mind -> hub now
+                    return self._json(200, backup.push())
                 if self.path == "/api/chat":
                     req = self._body()
                     text = (req.get("text") or "").strip()
@@ -115,12 +129,16 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8700)
     args = ap.parse_args()
 
+    from ada.ice.backup import MindBackup
     from dashboard.brain import Brain
     brain = Brain(args.config, args.weights)
+    backup = MindBackup()
+    if os.environ.get("ADA_AUTO_BACKUP", "1") != "0":
+        backup.start_auto()   # debounced mind -> hub push (versioned by git)
     st = brain.status()
     print(f"  ADA Console — ICE {st['graphiti_url']} (session={st['session']}), "
           f"{st['memory_items']} memories. Brain lazy-loads on first chat.")
-    srv = ThreadingHTTPServer((args.host, args.port), build_handler(brain))
+    srv = ThreadingHTTPServer((args.host, args.port), build_handler(brain, backup))
     print(f"  open  http://{args.host}:{args.port}")
     try:
         srv.serve_forever()

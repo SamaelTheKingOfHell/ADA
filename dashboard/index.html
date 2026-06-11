@@ -79,6 +79,9 @@
     <span class="pill" id="ice"><span class="dot" style="background:var(--dim)"></span>ICE</span>
     <span class="pill" id="brain" style="cursor:pointer" title="turn her on/off (VRAM)" onclick="togglePower()"><span class="dot" style="background:var(--dim)"></span>brain</span>
     <span class="pill" id="mem">memory —</span>
+    <span class="pill" id="backup" style="cursor:pointer" title="download her mind (zip) · right-click: push to hub now"
+      onclick="window.location='/api/backup'"
+      oncontextmenu="event.preventDefault();pushMind()">⬇ mind</span>
     <div class="grow"></div>
     <span class="pill">compartmentalized · local only</span>
   </div>
@@ -328,6 +331,13 @@ async function wipeExp(){
   await jpost('/api/wipe_experience',{}); loadEpisodes(); loadMem(''); refreshStatus();
 }
 
+async function pushMind(){
+  $('#backup').textContent='⬆ pushing…';
+  try{ const r=await jpost('/api/backup/push',{});
+    $('#backup').textContent = r.pushed.length?`⬆ saved ${r.pushed.length}`:'⬆ up to date';
+  }catch(e){ $('#backup').textContent='⬆ failed'; }
+  setTimeout(()=>{ $('#backup').textContent='⬇ mind'; }, 3000);
+}
 let brainLoaded=false, powering=false;
 async function togglePower(){
   if(powering) return;
