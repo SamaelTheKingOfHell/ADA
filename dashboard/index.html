@@ -77,7 +77,7 @@
   <div class="top">
     <div class="logo"><b>ADA</b> Console</div>
     <span class="pill" id="ice"><span class="dot" style="background:var(--dim)"></span>ICE</span>
-    <span class="pill" id="brain"><span class="dot" style="background:var(--dim)"></span>brain</span>
+    <span class="pill" id="brain" style="cursor:pointer" title="turn her on/off (VRAM)" onclick="togglePower()"><span class="dot" style="background:var(--dim)"></span>brain</span>
     <span class="pill" id="mem">memory —</span>
     <div class="grow"></div>
     <span class="pill">compartmentalized · local only</span>
@@ -328,12 +328,22 @@ async function wipeExp(){
   await jpost('/api/wipe_experience',{}); loadEpisodes(); loadMem(''); refreshStatus();
 }
 
+let brainLoaded=false, powering=false;
+async function togglePower(){
+  if(powering) return;
+  powering=true;
+  $('#brain').innerHTML = `<span class="dot" style="background:var(--warn)"></span>${brainLoaded?'putting her to sleep…':'waking her up…'}`;
+  try{ await jpost('/api/power',{on:!brainLoaded}); }catch(e){}
+  powering=false; refreshStatus();
+}
 async function refreshStatus(){
+  if(powering) return;
   try{
     const s = await jget('/api/status');
     const iceUp = s.ice && (s.ice.graphiti || s.ice.letta);
     $('#ice').innerHTML = `<span class="dot" style="background:${iceUp?'var(--ok)':'var(--bad)'}"></span>ICE`;
-    $('#brain').innerHTML = `<span class="dot" style="background:${s.brain_loaded?'var(--ok)':'var(--warn)'}"></span>brain ${s.brain_loaded?'live':'idle'}`;
+    brainLoaded = !!s.brain_loaded;
+    $('#brain').innerHTML = `<span class="dot" style="background:${brainLoaded?'var(--ok)':'var(--warn)'}"></span>⏻ brain ${brainLoaded?'live':'off'}`;
     const b = s.beliefs||{};
     $('#mem').textContent = `beliefs ${b.core||0}+${b.experience||0} · ep ${s.episodes||0}` +
       (s.experience_enabled===false?' · L2 OFF':'') + (b.conflicts?` · ⚡${b.conflicts}`:'');

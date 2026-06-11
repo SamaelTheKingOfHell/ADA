@@ -86,6 +86,26 @@ class Brain:
     def wipe_experience(self) -> dict:
         return self._mem.wipe_experience()
 
+    def power(self, on: bool) -> dict:
+        """Explicit on/off for the heavy core (M1+M2 in VRAM). Off drops the
+        loaded pipeline and frees the GPU; memory/teach keep working, and the
+        next chat (or power on) wakes her again."""
+        if on:
+            self._ensure()
+        else:
+            self._orch = None
+            self._delib = None
+            self._think = {}
+            self._ears = None
+            import gc
+            gc.collect()
+            try:
+                import torch
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
+        return {"brain_loaded": self._orch is not None}
+
     # ── heavy path (GPU) ─────────────────────────────────────────────
     def _ensure(self):
         if self._orch is None:

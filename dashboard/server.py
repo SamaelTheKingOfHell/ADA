@@ -78,6 +78,8 @@ def build_handler(brain):
                         req.get("subject", "taught"), req.get("asr_confidence")))
                 if self.path == "/api/route":   # routing probe — no generation
                     return self._json(200, brain.route(self._body().get("text", "")))
+                if self.path == "/api/power":   # wake / sleep the heavy core
+                    return self._json(200, brain.power(bool(self._body().get("on", True))))
                 if self.path == "/api/chat":
                     req = self._body()
                     text = (req.get("text") or "").strip()
