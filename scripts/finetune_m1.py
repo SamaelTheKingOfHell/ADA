@@ -5,7 +5,7 @@ and later quantized to NVFP4 (scripts/quantize_export.py, Phase 4). Prompt token
 masked in the loss — we train only the response.
 
     python scripts/finetune_m1.py \
-        --globs "D:/Empire's Operations/Projects/ai/SMAI/corpus/M1/**/*.jsonl" \
+        --globs "D:/The Order's Operations/Projects/ai/SMAI/corpus/M1/**/*.jsonl" \
         --output models/m1-ptbr --epochs 1 --batch-size 4
 
 Training deps (beyond requirements.txt): peft>=0.12.  (--max-steps for a smoke run.)

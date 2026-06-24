@@ -6,7 +6,7 @@ makes the shared space genuinely shared and specialists swappable. Specialists a
 frozen; only TM1/TM2 train.
 
     python scripts/train_adapters.py --m1 models/m1-ptbr --m2 models/m2-logic \
-        --globs "D:/Empire's Operations/Projects/ai/SMAI/corpus/**/*.jsonl" \
+        --globs "D:/The Order's Operations/Projects/ai/SMAI/corpus/**/*.jsonl" \
         --output models/adapters --epochs 1
 
 Deps: torch, transformers.

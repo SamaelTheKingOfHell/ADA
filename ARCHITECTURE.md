@@ -64,7 +64,7 @@ runtime. No hand-rolled inference engine; no training in C++.
   - Consider **Nemotron-H / Nemotron-Nano** (hybrid Mamba-Transformer) for
     specialists: smaller KV-cache, faster inference, several co-resident on one GPU.
   - Nemotron is already in the Empire stack (EGM defaults to a Nemotron model via
-    `palace-api-llms`) — reuse it as teacher/provider.
+    `order-api-llms`) — reuse it as teacher/provider.
 - **RTX runtime.** Export each specialist to **TensorRT-LLM** (or GGUF/llama.cpp),
   quantized — **FP8** on RTX 40/50-series, else **INT4-AWQ** — to fit VRAM and run
   M1, M2, and the PM concurrently. ChatRTX is NVIDIA's reference for this local
@@ -95,7 +95,7 @@ runtime. No hand-rolled inference engine; no training in C++.
   distill/fine-tune M1 with the SMAI PT-BR corpus (365k examples). M2's logic is
   largely language-agnostic.
 - **ICE off-GPU:** Letta/Graphiti entity-extraction LLM → Empire API
-  (`palace-api-llms`/Nemotron); Graphiti graph DB (Neo4j/FalkorDB) is CPU/RAM. The
+  (`order-api-llms`/Nemotron); Graphiti graph DB (Neo4j/FalkorDB) is CPU/RAM. The
   16 GB stays dedicated to M1/M2/PM.
 - **GRPO fits:** only the tiny **PM** is the trainable policy; frozen specialists run
   quantized for rollouts. Reward = decoded-answer correctness − unnecessary-recall
@@ -189,7 +189,7 @@ adding a single parameter**. A monolith pays for both in weights and must retrai
 learn; ADA's weights buy only Gf, and Gc is a memory write. (The name is literal:
 ice is crystallized water.)
 
-Substrate: **not** bespoke, **not** the retired `palace-memory-rag` (TF-IDF, destroyed),
+Substrate: **not** bespoke, **not** the retired `order-memory-rag` (TF-IDF, destroyed),
 not Cognee. ICE = the Empire's **Letta + Graphiti** stack, plus a private **custom
 combination** layer — but always **ADA's own isolated instances and store**:
 
@@ -203,7 +203,7 @@ Launch ADA's instance: `scripts/start_ice.ps1` (forces the private Kuzu path eve
 the shared `.env` says otherwise).
 
 - **Access:** ADA's ICE adapter is a **Python HTTP client** to the **Delegator
-  memory gateway** (`PalaceMemoryFactory` / `SharedMemoryService`, port 4827) or
+  memory gateway** (`OrderMemoryFactory` / `SharedMemoryService`, port 4827) or
   directly to the two daemons. This is the clean TS↔Python seam — consistent with
   the §3 hybrid (runtime calls services over HTTP).
 - **Pattern:** retrieve **text + graph facts → inject as text/structure** into M1's

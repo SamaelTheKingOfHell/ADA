@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Iterator
 
 # Convenience default; pass explicit globs to override.
-SMAI_CORPUS = Path(r"D:\Empire's Operations\Projects\ai\SMAI\corpus")
+SMAI_CORPUS = Path(r"D:\The Order's Operations\Projects\ai\SMAI\corpus")
 
 
 def iter_jsonl(paths: list[str | Path]) -> Iterator[dict]:

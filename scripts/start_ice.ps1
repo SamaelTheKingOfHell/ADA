@@ -12,7 +12,7 @@
 
 $ErrorActionPreference = "Stop"
 $AdaRoot   = Split-Path -Parent $PSScriptRoot
-$VenvDir   = "D:\Empire's Operations\Delegator\ai-memory-venv"
+$VenvDir   = "D:\The Order's Operations\Delegator\ai-memory-venv"
 $Python    = Join-Path $VenvDir ".venv\Scripts\python.exe"
 $MemDir    = Join-Path $AdaRoot "memory"
 $Port      = 8004
