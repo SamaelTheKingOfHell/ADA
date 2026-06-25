@@ -5,3 +5,5 @@ firebase-admin
 requests
 httpx
 fastembed
+gradio>=4.44
+spaces

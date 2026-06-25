@@ -17,6 +17,8 @@ wired skeleton, not a working model — by design (no fabricated competence).
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import torch
 
 from ada.config import ADAConfig, ROUTE_LABELS
@@ -35,6 +37,41 @@ class ADAPipeline:
         self.recall_threshold = recall_threshold
         self.device = config.runtime.device
 
+    # ── ZeroGPU lease (no-op off the Space) ──────────────────────────
+    def to(self, device: str) -> "ADAPipeline":
+        """Move every module to ``device`` and update the recorded device so the
+        specialists tokenize and generate on the right one. Additive — unused on
+        the local body, where the pipeline is already resident on its device."""
+        for spec in (self.m1, self.m2):
+            spec.model.to(device)
+            spec.device = device
+        for mod in (self.tm1, self.tm2, self.pm):
+            mod.to(device)
+        self.device = device
+        return self
+
+    @contextmanager
+    def gpu_lease(self):
+        """On ZeroGPU: pull the whole pipeline onto the leased GPU for the call,
+        release it back to CPU after so ZeroGPU can reclaim it. No-op everywhere
+        else — off the Space the pipeline is already resident on its device, so
+        local behaviour is unchanged."""
+        from ada.zerogpu import ON_ZEROGPU
+        if not ON_ZEROGPU:
+            yield
+            return
+        self.to("cuda")
+        try:
+            yield
+        finally:
+            self.to("cpu")
+            import gc
+            gc.collect()
+            try:
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
+
     # ── construction ─────────────────────────────────────────────────
     @classmethod
     def from_config(cls, config: ADAConfig | None = None,
@@ -47,12 +84,21 @@ class ADAPipeline:
         from ada.specialists import M1LanguageSpecialist, M2LogicSpecialist
 
         cfg = config or ADAConfig.default()
+        from ada.zerogpu import ON_ZEROGPU
         if cfg.runtime.device == "cuda" and not torch.cuda.is_available():
-            # CPU hosts (e.g. a sleeping HF Space tier): degrade, don't die.
-            # bf16 matmuls are pathological on CPU — use fp32 there.
-            print("[ADA] no CUDA — falling back to CPU/float32")
-            cfg.runtime.device = "cpu"
-            cfg.runtime.train_dtype = "float32"
+            if ON_ZEROGPU:
+                # ZeroGPU: no GPU at load time — it's leased per call. Hold the
+                # weights resident on CPU but KEEP bf16: every matmul runs inside
+                # a gpu_lease() (on the leased GPU), so the pathological CPU bf16
+                # path is never hit. The lease moves the pipeline to cuda per call.
+                print("[ADA] ZeroGPU — weights resident on CPU, GPU leased per call")
+                cfg.runtime.device = "cpu"
+            else:
+                # CPU hosts (e.g. a sleeping HF Space tier): degrade, don't die.
+                # bf16 matmuls are pathological on CPU — use fp32 there.
+                print("[ADA] no CUDA — falling back to CPU/float32")
+                cfg.runtime.device = "cpu"
+                cfg.runtime.train_dtype = "float32"
         dtype = getattr(torch, cfg.runtime.train_dtype)
 
         m1 = M1LanguageSpecialist(cfg.specialists.m1_model, cfg.runtime.device,

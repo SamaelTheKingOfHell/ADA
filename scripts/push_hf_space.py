@@ -30,15 +30,24 @@ ROOT = Path(__file__).resolve().parent.parent
 def main() -> None:
     api = HfApi()
     print(f"authed as {api.whoami()['name']}")
-    api.create_repo(SPACE, repo_type="space", space_sdk="docker",
+    # Gradio SDK so the Space can use ZeroGPU (per-call GPU lease). create_repo's
+    # space_sdk only applies on first creation; the README front-matter (sdk:
+    # gradio, app_file: app.py) is the authority on every push.
+    api.create_repo(SPACE, repo_type="space", space_sdk="gradio",
                     private=True, exist_ok=True)
     info = api.repo_info(SPACE, repo_type="space")
     assert info.private, "CONFIDENTIALITY VIOLATION: space is public — aborting"
 
-    # space scaffolding at the repo root (Docker SDK expects Dockerfile there)
-    for name in ("Dockerfile", "requirements.txt", "boot.py", "README.md"):
+    # space scaffolding at the repo root (Gradio SDK runs app.py)
+    for name in ("app.py", "requirements.txt", "README.md"):
         api.upload_file(path_or_fileobj=str(ROOT / "space" / name),
                         path_in_repo=name, repo_id=SPACE, repo_type="space")
+    # retire the old Docker-SDK scaffolding if it lingers from a prior push
+    for stale in ("Dockerfile", "boot.py"):
+        try:
+            api.delete_file(stale, repo_id=SPACE, repo_type="space")
+        except Exception:
+            pass
     # her code (the trade secret rides in the PRIVATE space repo)
     for folder in ("ada", "dashboard"):
         api.upload_folder(folder_path=str(ROOT / folder), path_in_repo=folder,

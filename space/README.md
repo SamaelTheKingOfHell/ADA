@@ -3,8 +3,8 @@ title: Ada
 emoji: 🧠
 colorFrom: purple
 colorTo: indigo
-sdk: docker
-app_port: 7860
+sdk: gradio
+app_file: app.py
 pinned: false
 ---
 
@@ -17,6 +17,8 @@ zero compute until the Commander wakes her.
 - the bridge makes this Space answer https://laminus-secret-gateway-260606.web.app/meme
   exactly like the home PC; an atomic claim keeps both from double-answering
 - weights + mind snapshot pull from the private model repo `XSamaelX/Ada`
-- hardware: CPU tier boots but generation is slow; for real use attach an
-  **L4 / A10G** (bf16 — avoid T4). Set sleep timer so it naps on idle.
+- hardware: **ZeroGPU** — the GPU is leased per `/api/chat` (and think/hear)
+  call and released after; M1+M2 stay resident on CPU between calls. No
+  always-on GPU, no idle compute. Cold calls pay container-wake + lease, so the
+  Palace gives GPU routes a 90s proxy budget (`ADA_INFER_TIMEOUT_MS`).
 - memory written here is ephemeral (snapshot mind) until Sleep/sync exists
