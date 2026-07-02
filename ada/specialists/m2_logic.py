@@ -14,13 +14,20 @@ from ada.specialists.base import Specialist
 
 class M2LogicSpecialist(Specialist):
     def __init__(self, model_name: str, device: str = "cuda",
-                 dtype: torch.dtype = torch.bfloat16, max_seq_len: int = 2048) -> None:
+                 dtype: torch.dtype = torch.bfloat16, max_seq_len: int = 2048,
+                 max_vram_gb: float | None = None,
+                 vram_reserve_gb: float = 1.5,
+                 min_ram_reserve_gb: float = 6.0,
+                 inference_quant: str = "none") -> None:
         if not model_name:
             raise ValueError(
                 "M2 checkpoint not set — set ADAConfig.specialists.m2_model "
                 "to the logic specialist (e.g. Qwen/Qwen2.5-Math-1.5B-Instruct)."
             )
-        super().__init__(model_name, device, dtype, max_seq_len)
+        super().__init__(
+            model_name, device, dtype, max_seq_len, max_vram_gb,
+            vram_reserve_gb, min_ram_reserve_gb, inference_quant,
+        )
 
     @torch.no_grad()
     def solve(self, query: str, max_new_tokens: int = 320) -> str:

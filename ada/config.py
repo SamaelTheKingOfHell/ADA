@@ -50,6 +50,7 @@ class ICEConfig:
     """Imperial Memory Fabric access (Letta + Graphiti, optionally via Delegator)."""
 
     use_gateway: bool = True                      # prefer the Delegator gateway
+    use_letta: bool = False                       # optional; Graphiti is the live recall path
     delegator_url: str = "http://127.0.0.1:4827"
     letta_url: str = "http://127.0.0.1:8283"      # stock Letta server, /v1/agents
     graphiti_url: str = "http://127.0.0.1:8000"   # /v1/search, /v1/sessions/{id}/...
@@ -66,6 +67,10 @@ class RuntimeConfig:
     train_dtype: str = "bfloat16"
     deploy_quant: str = "nvfp4"  # Blackwell-native 4-bit; "fp8" fallback per-specialist
     gpu_mem_fraction: float = 0.9
+    max_vram_gb: float | None = 14.0
+    vram_reserve_gb: float = 1.5
+    min_ram_reserve_gb: float = 6.0
+    inference_quant: str = "int8"
 
 
 @dataclass
@@ -95,7 +100,9 @@ class ADAConfig:
 
     @classmethod
     def load(cls, path: str | Path) -> "ADAConfig":
-        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+        return cls.from_dict(
+            json.loads(Path(path).read_text(encoding="utf-8"))
+        )._apply_runtime_environment()
 
     @classmethod
     def default(cls) -> "ADAConfig":
@@ -103,4 +110,20 @@ class ADAConfig:
         import os
         if os.environ.get("ADA_K"):  # experiment knob: shared-token count (bottleneck width)
             c.shared.k_tokens = int(os.environ["ADA_K"])
-        return c
+        return c._apply_runtime_environment()
+
+    def _apply_runtime_environment(self) -> "ADAConfig":
+        import os
+
+        values = {
+            "max_vram_gb": os.environ.get("ADA_MAX_VRAM_GB"),
+            "vram_reserve_gb": os.environ.get("ADA_VRAM_RESERVE_GB"),
+            "min_ram_reserve_gb": os.environ.get("ADA_MIN_RAM_RESERVE_GB"),
+        }
+        for field_name, raw in values.items():
+            if raw is not None and raw.strip():
+                setattr(self.runtime, field_name, float(raw))
+        quant = os.environ.get("ADA_INFERENCE_QUANT")
+        if quant is not None and quant.strip():
+            self.runtime.inference_quant = quant.strip().lower()
+        return self

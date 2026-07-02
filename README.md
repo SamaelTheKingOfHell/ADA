@@ -49,6 +49,9 @@ python -m ada.cli health
 
 # Run tests:
 pytest
+
+# Start ADA's private ICE + CUDA console:
+powershell -ExecutionPolicy Bypass -File scripts/start_runtime.ps1
 ```
 
 `run`/`eval` require the models and trained adapter/PM weights (Phases 1–3).

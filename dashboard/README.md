@@ -10,16 +10,15 @@ instantly and can use right away.
 ## Run
 
 ```bash
-# 1. ADA's isolated crystallized memory must be up (ICE on :8004)
-powershell -ExecutionPolicy Bypass -File scripts/start_ice.ps1
-
-# 2. the console (lazy-loads the frozen core on first chat)
-python -m dashboard.server --port 8700
+# Starts private ICE and the CUDA-only console with bounded VRAM.
+powershell -ExecutionPolicy Bypass -File scripts/start_runtime.ps1
 #   open  http://127.0.0.1:8700
 ```
 
-Teaching, memory browsing and health need **no GPU** and respond instantly. The first
-chat message loads M1 + M2 (~1–2 GB → ~11 GB VRAM); they stay resident after.
+Teaching, memory browsing and health need **no GPU** and respond instantly. Palace can
+explicitly wake the frozen core; status reports each load phase and final placement.
+The local runtime uses INT8 to keep both specialists on GPU beneath a device-wide 14 GB
+ceiling, with bounded RAM offload only when other applications consume the headroom.
 
 ## What you see
 

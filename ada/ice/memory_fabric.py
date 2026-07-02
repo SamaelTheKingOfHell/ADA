@@ -151,9 +151,9 @@ class MemoryFabric:
     # ── health ───────────────────────────────────────────────────────
     def health(self) -> dict[str, Any]:
         return {
-            "gateway": self.gateway.health(),
+            "gateway": self.gateway.health() if self.cfg.use_gateway else False,
             "graphiti": self.graphiti.health(),
-            "letta": self.letta.health(),
+            "letta": self.letta.health() if self.cfg.use_letta else False,
             "beliefs": self.beliefs.stats(),
             "episodes": self.episodes.count(),
             "experience_enabled": self.experience_enabled,

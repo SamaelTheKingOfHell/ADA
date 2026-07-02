@@ -58,6 +58,8 @@ def build_handler(brain, backup=None):
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 return self._html(index_html)
+            if self.path == "/api/live":
+                return self._json(200, {"ok": True})
             if self.path == "/api/status":
                 return self._json(200, brain.status())
             if self.path.startswith("/api/memory"):
@@ -91,7 +93,14 @@ def build_handler(brain, backup=None):
                 if self.path == "/api/route":   # routing probe — no generation
                     return self._json(200, brain.route(self._body().get("text", "")))
                 if self.path == "/api/power":   # wake / sleep the heavy core
-                    return self._json(200, brain.power(bool(self._body().get("on", True))))
+                    req = self._body()
+                    on = bool(req.get("on", True))
+                    if on and not bool(req.get("wait", False)):
+                        return self._json(202, {
+                            "brain_loaded": False,
+                            "power": brain.wake_async(),
+                        })
+                    return self._json(200, brain.power(on))
                 if self.path == "/api/backup/push" and backup:   # mind -> hub now
                     return self._json(200, backup.push())
                 if self.path == "/api/chat":

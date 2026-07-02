@@ -12,3 +12,4 @@ Run order: `fetch_data` → `finetune_m1` + `distill_m2` → `train_adapters` �
 | `train_pm_routing.py` | 3 | PM routing head — supervised on the SMAI routing set; ≥85% gate. |
 | `train_pm_grpo.py` | 3 | PM memory controller — GRPO; reward = decoded F1 − recall penalty. |
 | `run_eval.py` | 5 | End-to-end eval: ADA vs M1-alone vs tool-agent on Canarim (decoded F1). |
+| `start_runtime.ps1` | Runtime | Selects a CUDA-capable Python, wakes private ICE, and starts the local console with bounded VRAM settings. |

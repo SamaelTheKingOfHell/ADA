@@ -25,11 +25,16 @@ class RecipeOrchestrator:
 
     @classmethod
     def from_config(cls, config=None, weights_dir: str = "models/pm-int",
-                    recipes_dir: str = DEFAULT_RECIPES) -> "RecipeOrchestrator":
+                    recipes_dir: str = DEFAULT_RECIPES,
+                    progress_callback=None) -> "RecipeOrchestrator":
         from ada.config import ADAConfig
         from ada.pipeline import ADAPipeline
         cfg = config or ADAConfig.load("ada.json")
-        pipe = ADAPipeline.from_config(cfg, weights_dir=weights_dir)
+        pipe = ADAPipeline.from_config(
+            cfg,
+            weights_dir=weights_dir,
+            progress_callback=progress_callback,
+        )
         return cls(pipe, recipes_dir)
 
     def answer(self, query: str, max_new_tokens: int = 320) -> dict:

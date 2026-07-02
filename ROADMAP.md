@@ -43,6 +43,9 @@ is validated on **decoded output** before the next phase begins.
 - [ ] Run GRPO memory controller; then end-to-end eval vs baselines
 
 ## Phase 4: RTX runtime
+- [x] Local Palace wake runtime: CUDA-only launcher, private ICE dependency startup,
+      asynchronous load phases, INT8 specialists on GPU, and device-wide 14 GB ceiling
+      with bounded RAM offload fallback.
 - [ ] Export specialists to TensorRT-LLM (NVFP4); GGUF fallback
 - [ ] C++/Rust host wiring M1 ⇄ PM ⇄ M2 ⇄ ICE; fused PM+adapters
 

@@ -6,7 +6,7 @@ specialists to TensorRT-LLM behind the same interfaces.
 | File / Folder | Description |
 |---|---|
 | `__init__.py` | Package exports (torch-free: config + representation types). |
-| `config.py` | Central configuration dataclasses; encodes resolved decisions. |
+| `config.py` | Central configuration dataclasses, including the 14 GB device ceiling, runtime reserve, and inference quantization. |
 | `representation.py` | `SharedTokens` (K-token sequence) + `KnowledgeChunk` + enums. |
 | `cli.py` | CLI: `health`, `run`, `eval`. |
 | `data/` | SMAI corpus → SFT pairs; Canarim → eval rows; SFT tokenization plumbing. |

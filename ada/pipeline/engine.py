@@ -75,7 +75,8 @@ class ADAPipeline:
     # ── construction ─────────────────────────────────────────────────
     @classmethod
     def from_config(cls, config: ADAConfig | None = None,
-                    weights_dir: str | None = None) -> "ADAPipeline":
+                    weights_dir: str | None = None,
+                    progress_callback=None) -> "ADAPipeline":
         """Build the full pipeline. Loads frozen specialists + (optional) trained
         adapter/PM weights. Imports are local to keep heavy deps lazy."""
         from ada.adapters import TranslationAdapter
@@ -99,13 +100,39 @@ class ADAPipeline:
                 print("[ADA] no CUDA — falling back to CPU/float32")
                 cfg.runtime.device = "cpu"
                 cfg.runtime.train_dtype = "float32"
-        dtype = getattr(torch, cfg.runtime.train_dtype)
+        dtype = (
+            torch.float16
+            if cfg.runtime.device == "cuda" and cfg.runtime.inference_quant == "int8"
+            else getattr(torch, cfg.runtime.train_dtype)
+        )
 
-        m1 = M1LanguageSpecialist(cfg.specialists.m1_model, cfg.runtime.device,
-                                  dtype, cfg.specialists.max_seq_len)
-        m2 = M2LogicSpecialist(cfg.specialists.m2_model, cfg.runtime.device,
-                               dtype, cfg.specialists.max_seq_len)
+        if progress_callback:
+            progress_callback("loading_m1", "Loading language specialist into VRAM")
+        m1 = M1LanguageSpecialist(
+            cfg.specialists.m1_model,
+            cfg.runtime.device,
+            dtype,
+            cfg.specialists.max_seq_len,
+            max_vram_gb=cfg.runtime.max_vram_gb,
+            vram_reserve_gb=cfg.runtime.vram_reserve_gb,
+            min_ram_reserve_gb=cfg.runtime.min_ram_reserve_gb,
+            inference_quant=cfg.runtime.inference_quant,
+        )
+        if progress_callback:
+            progress_callback("loading_m2", "Loading logic specialist with safe offload")
+        m2 = M2LogicSpecialist(
+            cfg.specialists.m2_model,
+            cfg.runtime.device,
+            dtype,
+            cfg.specialists.max_seq_len,
+            max_vram_gb=cfg.runtime.max_vram_gb,
+            vram_reserve_gb=cfg.runtime.vram_reserve_gb,
+            min_ram_reserve_gb=cfg.runtime.min_ram_reserve_gb,
+            inference_quant=cfg.runtime.inference_quant,
+        )
 
+        if progress_callback:
+            progress_callback("loading_adapters", "Loading adapters and coordinator")
         d, k = cfg.shared.shared_dim, cfg.shared.k_tokens
         tm1 = TranslationAdapter(m1.hidden_size, d, k,
                                  specialist_input_dim=m1.hidden_size).to(cfg.runtime.device)

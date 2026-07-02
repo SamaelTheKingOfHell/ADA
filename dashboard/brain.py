@@ -16,6 +16,9 @@ COMPARTMENTALIZED: only ADA's own components. Never the Empire's hive mind.
 
 from __future__ import annotations
 
+import threading
+import time
+
 from ada.config import ADAConfig
 from ada.ice.memory_fabric import MemoryFabric
 
@@ -27,6 +30,12 @@ class Brain:
         self.weights_dir = weights_dir
         self._mem = MemoryFabric(self.cfg.ice)   # light: teach / memory / health (no GPU)
         self._orch = None                         # heavy: lazy-loaded on first chat
+        self._load_lock = threading.Lock()
+        self._wake_thread = None
+        self._power_state = "sleeping"
+        self._power_detail = "Brain is sleeping"
+        self._power_error = None
+        self._power_started_at = None
 
     # ── light paths (no GPU) ─────────────────────────────────────────
     def status(self) -> dict:
@@ -43,6 +52,7 @@ class Brain:
             "m1": self.cfg.specialists.m1_model,
             "m2": self.cfg.specialists.m2_model,
             "memory_items": h["beliefs"]["total"],
+            "power": self._power_status(),
         }
 
     def teach(self, text: str, kind: str = "auto", subject: str = "taught",
@@ -93,27 +103,122 @@ class Brain:
         if on:
             self._ensure()
         else:
-            self._orch = None
-            self._delib = None
-            self._think = {}
-            self._ears = None
-            import gc
-            gc.collect()
-            try:
-                import torch
-                torch.cuda.empty_cache()
-            except Exception:
-                pass
-        return {"brain_loaded": self._orch is not None}
+            with self._load_lock:
+                self._orch = None
+                self._delib = None
+                self._think = {}
+                self._ears = None
+                self._set_power_state("sleeping", "VRAM released")
+                import gc
+                gc.collect()
+                try:
+                    import torch
+                    torch.cuda.empty_cache()
+                except Exception:
+                    pass
+        return {
+            "brain_loaded": self._orch is not None,
+            "power": self._power_status(),
+        }
+
+    def wake_async(self) -> dict:
+        """Start model loading in the background and return the current phase.
+
+        ```python
+        status = brain.wake_async()
+        ```
+        """
+        if self._orch is not None:
+            self._set_power_state("ready", "Brain is live")
+            return self._power_status()
+        if self._wake_thread is not None and self._wake_thread.is_alive():
+            return self._power_status()
+        self._set_power_state("starting", "Preparing CUDA runtime")
+        self._wake_thread = threading.Thread(
+            target=self._wake_worker,
+            name="ada-brain-wake",
+            daemon=True,
+        )
+        self._wake_thread.start()
+        return self._power_status()
 
     # ── heavy path (GPU) ─────────────────────────────────────────────
     def _ensure(self):
         if self._orch is None:
-            from ada.skills.orchestrator import RecipeOrchestrator
-            self._orch = RecipeOrchestrator.from_config(self.cfg, weights_dir=self.weights_dir)
-            self._orch.p.memory = self._mem   # one mind: pipeline shares THIS fabric
-            self._orch.executor.p.memory = self._mem
+            with self._load_lock:
+                if self._orch is None:
+                    self._set_power_state("starting", "Preparing CUDA runtime")
+                    try:
+                        from ada.skills.orchestrator import RecipeOrchestrator
+                        self._orch = RecipeOrchestrator.from_config(
+                            self.cfg,
+                            weights_dir=self.weights_dir,
+                            progress_callback=self._set_power_state,
+                        )
+                        self._orch.p.memory = self._mem
+                        self._orch.executor.p.memory = self._mem
+                        self._set_power_state("ready", "Brain is live")
+                    except Exception as exc:
+                        self._set_power_state(
+                            "error", f"{type(exc).__name__}: {exc}"
+                        )
+                        raise
         return self._orch
+
+    def _wake_worker(self) -> None:
+        try:
+            self._ensure()
+        except Exception:
+            pass
+
+    def _set_power_state(self, state: str, detail: str) -> None:
+        self._power_state = state
+        self._power_detail = detail
+        if state == "starting" and self._power_started_at is None:
+            self._power_started_at = time.time()
+        if state == "error":
+            self._power_error = detail
+        elif state in ("ready", "sleeping"):
+            self._power_error = None
+            if state == "sleeping":
+                self._power_started_at = None
+
+    def _power_status(self) -> dict:
+        result = {
+            "state": self._power_state,
+            "detail": self._power_detail,
+            "started_at": self._power_started_at,
+            "error": self._power_error,
+        }
+        if self._orch is not None:
+            result["placement"] = {
+                "m1": self._orch.p.m1.placement_report(),
+                "m2": self._orch.p.m2.placement_report(),
+            }
+            try:
+                import torch
+                from ada.specialists.placement import device_memory_info
+
+                free, total = torch.cuda.mem_get_info(0)
+                device_free, device_total = device_memory_info(0)
+                result["vram"] = {
+                    "allocated_gb": round(
+                        torch.cuda.memory_allocated(0) / 1024 ** 3, 2
+                    ),
+                    "reserved_gb": round(
+                        torch.cuda.memory_reserved(0) / 1024 ** 3, 2
+                    ),
+                    "free_gb": round(free / 1024 ** 3, 2),
+                    "total_gb": round(total / 1024 ** 3, 2),
+                    "device_used_gb": round(
+                        (device_total - device_free) / 1024 ** 3, 2
+                    ),
+                    "device_free_gb": round(device_free / 1024 ** 3, 2),
+                    "cap_gb": self.cfg.runtime.max_vram_gb,
+                }
+            except Exception:
+                pass
+        return result
 
     def _ensure_deliberator(self):
         if getattr(self, "_delib", None) is None:

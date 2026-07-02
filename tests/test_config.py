@@ -8,6 +8,8 @@ def test_defaults():
     assert c.shared.shared_dim == 1024
     assert c.pm.num_routes == len(ROUTE_LABELS)
     assert c.runtime.deploy_quant == "nvfp4"
+    assert c.runtime.max_vram_gb == 14.0
+    assert c.runtime.inference_quant == "int8"
 
 
 def test_roundtrip(tmp_path):
