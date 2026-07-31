@@ -204,8 +204,15 @@ class BeliefStore:
                 mb = _COPULA.match(b["text"])
                 if not mb:
                     continue
+                # Same subject, SAME attribute frame, different value. The tails
+                # must OVERLAP (shared frame, e.g. "cidade dos ratos" vs "cidade
+                # das árvores" = 0.33) without being the same claim. Requiring
+                # dissimilar tails (< 0.3) had it backwards: it missed real
+                # minimal-pair contradictions and linked compatible facts
+                # ("fica em São Paulo" vs "é a cidade dos ratos" = 0.0).
+                tail_sim = _jaccard(tail, _toks(mb.group("tail")))
                 if _jaccard(head, _toks(mb.group("head"))) >= 0.6 and \
-                   _jaccard(tail, _toks(mb.group("tail"))) < 0.3:
+                   0.0 < tail_sim < 0.8:
                     # linked rivals; both lose confidence, neither dies (MIND.md §B)
                     b["confidence"] = clamp(b["confidence"] * 0.80)
                     row["confidence"] = clamp(row["confidence"] * 0.80)
@@ -241,9 +248,15 @@ class BeliefStore:
                 if vb is not None:
                     scored.append((cosine(vq, vb), b["id"]))
             scored.sort(reverse=True)
-            # 0.1 admitted everything; 0.30 keeps paraphrase/cross-language
-            # recall while letting unrelated queries come back EMPTY
-            emb_rank = {bid: i for i, (s, bid) in enumerate(scored) if s > 0.30}
+            # MEASURED on her own store: unrelated PT sentences score 0.19–0.45,
+            # true matches 0.30–0.76 — the bands OVERLAP, so no single floor
+            # separates them. When the query carries content words, demand a
+            # strong semantic match (0.55) and let the lexical path handle exact
+            # anchors; an unknown topic then correctly returns EMPTY and she asks
+            # to be taught. A query of pure function words ("quem é você?") has no
+            # lexical anchor available, so it keeps the permissive floor.
+            floor = 0.55 if q else 0.30
+            emb_rank = {bid: i for i, (s, bid) in enumerate(scored) if s > floor}
 
         # reciprocal-rank fusion, then weight by belief confidence
         fused: dict[str, float] = {}
@@ -261,6 +274,12 @@ class BeliefStore:
         if out:
             self._save()
         return out
+
+    def get(self, belief_id: str) -> dict | None:
+        """One belief by id (read-only; does not count as a use)."""
+        self._load()
+        b = self._rows.get(belief_id)
+        return dict(b) if b else None
 
     # ── feedback / belief maintenance ────────────────────────────────
     def reinforce(self, belief_id: str, positive: bool) -> None:

@@ -28,6 +28,15 @@ _ASSERTION = re.compile(
     r"|is|are|was|were|means|equals|runs?|uses?|costs?|lives?|works?)\b", re.IGNORECASE)
 _CORRECTION = re.compile(
     r"^\s*(n[aã]o[.,!\s]|errad|incorret|na verdade|wrong|incorrect|actually)", re.IGNORECASE)
+# the marker itself, stripped so the CORRECTED FACT is what gets stored — never
+# "Incorreto é a cidade das árvores" (whose grammatical subject is "Incorreto")
+_CORRECTION_MARK = re.compile(
+    r"^\s*(n[aã]o|errad[oa]|incorret[oa]|na verdade|wrong|incorrect|actually)"
+    r"[\s.,!;:—-]*", re.IGNORECASE)
+# a predicate with no subject ("é a cidade das árvores") refers to whatever the
+# PREVIOUS turn was about; it must be bound to that topic before storing
+_LEADING_COPULA = re.compile(
+    r"^\s*(é|e|s[aã]o|fica|ficam|chama-se|se chama|is|are)\b", re.IGNORECASE)
 _QUESTION = re.compile(
     r"\?|^\s*(o que|oq|que|qual|quais|quem|quando|onde|aonde|como|por ?qu[eê]|cad[eê]"
     r"|what|who|whom|when|where|why|how|which)\b", re.IGNORECASE)
@@ -82,6 +91,40 @@ class Distiller:
     def is_question(text: str) -> bool:
         """'o que e deus pra vc' counts — casual PT/EN interrogatives, no '?' needed."""
         return bool(_QUESTION.search((text or "").strip()))
+
+    @staticmethod
+    def strip_correction(text: str) -> str:
+        """Drop the correction marker, keeping only the corrected claim.
+        'Incorreto é a cidade das árvores' → 'é a cidade das árvores'."""
+        return _CORRECTION_MARK.sub("", (text or "").strip()).strip()
+
+    @staticmethod
+    def is_subjectless(text: str) -> bool:
+        """True for a bare predicate ('é a cidade das árvores') — it inherits the
+        subject of the turn being corrected."""
+        return bool(_LEADING_COPULA.match((text or "").strip()))
+
+    @staticmethod
+    def topic_of(text: str) -> str:
+        """The entity a turn is about, used to bind a subjectless correction.
+        'Você sabe o que é Araras?' → 'Araras' (proper noun preferred)."""
+        from ada.ice.belief_store import content_tokens
+        toks = content_tokens(text)
+        if not toks:
+            return ""
+        words = re.findall(r"[\wÀ-ÿ]+", text or "")
+        for i, w in enumerate(words):   # a mid-sentence capital = proper noun
+            if i > 0 and w[:1].isupper() and w.lower() in toks:
+                return w
+        for w in reversed(words):
+            if w.lower() in toks:
+                return w
+        return ""
+
+    @staticmethod
+    def bind_subject(predicate: str, topic: str) -> str:
+        """'é a cidade das árvores' + 'Araras' → 'Araras é a cidade das árvores'."""
+        return f"{topic} {predicate.strip()}".strip()
 
     @staticmethod
     def assertions(text: str) -> list[str]:

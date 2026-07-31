@@ -53,6 +53,7 @@ class MemoryFabric:
         self.experience_enabled = True   # Layer 2 on/off (A/B sandbox)
         self._last_recall_ids: list[str] = []   # beliefs used in the last answer
         self.last_recall_conf: float | None = None   # strongest belief recalled
+        self._last_topic: str = ""   # what the previous turn was about (§correction)
 
     # ── read ─────────────────────────────────────────────────────────
     def recall(self, query: str, top_k: int | None = None) -> list[KnowledgeChunk]:
@@ -119,22 +120,65 @@ class MemoryFabric:
         if self.experience_enabled:
             if Distiller.is_correction(said):
                 feedback = "correction"
-                for bid in self._last_recall_ids:     # she was wrong using these
+                # 1) recover the corrected FACT: drop the marker, and bind a bare
+                #    predicate to the topic of the turn being corrected — so
+                #    "Incorreto é a cidade das árvores" after "…o que é Araras?"
+                #    is stored as "Araras é a cidade das árvores", never with
+                #    "Incorreto" as its subject.
+                fact = Distiller.strip_correction(said)
+                if fact and Distiller.is_subjectless(fact) and self._last_topic:
+                    fact = Distiller.bind_subject(fact, self._last_topic)
+                # 2) punish ONLY beliefs the correction actually collides with.
+                #    Recall alone is NOT evidence of wrongness: it routinely
+                #    returns topically-unrelated beliefs, and punishing those
+                #    corroded her identity//core facts on every correction.
+                for bid in self._correction_targets(fact):
                     self.beliefs.reinforce(bid, positive=False)
-            elif answered_my_question:
-                feedback = "answered-my-question"
-            prior = 0.75 if answered_my_question else None
-            for sent in Distiller.assertions(said):
-                r = self.beliefs.add(sent, subject="conversa", source="experienced",
-                                     layer="experience", verify=False, prior=prior)
-                for u in r.get("units", []):
-                    distilled.append(u["text"])
+                # 3) store the corrected fact directly — an explicit correction is
+                #    high-signal, so it does not go through the assertion heuristic
+                #    (which silently drops unaccented input).
+                if fact:
+                    r = self.beliefs.add(fact, subject=self._last_topic or "conversa",
+                                         source="experienced", layer="experience",
+                                         verify=False)
+                    distilled.extend(u["text"] for u in r.get("units", []))
+                    if not r.get("units"):
+                        distilled.append(r.get("text", fact))
+            else:
+                if answered_my_question:
+                    feedback = "answered-my-question"
+                prior = 0.75 if answered_my_question else None
+                for sent in Distiller.assertions(said):
+                    r = self.beliefs.add(sent, subject="conversa", source="experienced",
+                                         layer="experience", verify=False, prior=prior)
+                    for u in r.get("units", []):
+                        distilled.append(u["text"])
+                # remember what this turn was about, so a following bare-predicate
+                # correction can be bound to the right subject
+                topic = Distiller.topic_of(said)
+                if topic:
+                    self._last_topic = topic
         ep = self.episodes.record(
             who=who, said=said, my_answer=my_answer, skill=skill,
             my_recall=list(self._last_recall_ids), my_confidence=my_confidence,
             feedback=feedback, distilled=distilled)
         return {"episode": ep, "distilled": distilled, "feedback": feedback,
                 "experience_enabled": self.experience_enabled}
+
+    def _correction_targets(self, fact: str) -> list[str]:
+        """Which recalled beliefs a correction may punish: only those that share
+        content with the corrected claim. A correction about a city must never
+        touch 'Eu sou a ADA…' just because recall happened to surface it."""
+        from ada.ice.belief_store import content_tokens
+        ftoks = content_tokens(fact)
+        if not ftoks:
+            return []
+        out = []
+        for bid in self._last_recall_ids:
+            b = self.beliefs.get(bid)
+            if b and (content_tokens(b["text"]) & ftoks):
+                out.append(bid)
+        return out
 
     def wipe_experience(self) -> dict:
         """A/B switch: archive Layer 2 (beliefs + autobiography) → baby ADA."""
