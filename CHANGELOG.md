@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Atomic Hub Commit, Visibility/Hardware Sync, and Unpause in `scripts/push_hf_space.py`
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:**
+  - Updated `scripts/push_hf_space.py` to upload all Space files (`space/*`, `ada/**`, `ada.json`, `LICENSE`, `TECHNICAL_REPORT.md`) and clean stale legacy paths (`Dockerfile`, `boot.py`, `dashboard/*`) in a single atomic `create_commit`, apply `update_repo_settings`, ensure `request_space_hardware`, and unpause previously paused Spaces via `restart_space`.
+- **Verification:** `uv run` help check, `scripts/test_space.py --local-check --with-ui-smoke`, `pytest -v`, and `node scripts/check-no-mock.cjs`.
+
 ## 2026-12-04 — Make `space/TESTING.md` CLI Commands Single-Line (PowerShell & Bash Safe)
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
