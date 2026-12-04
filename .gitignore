@@ -50,3 +50,6 @@ Thumbs.db
 
 # Service-account keys (laminus bridge) - NEVER commit
 /secrets/
+
+# Local private peer-review notes
+/OFFICIAL_AGENT_REVIEW.md

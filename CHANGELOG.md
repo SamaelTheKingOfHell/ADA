@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — Ignore Local Peer-Review Note in `.gitignore`
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:** Added `/OFFICIAL_AGENT_REVIEW.md` ignore rule to `.gitignore`.
+
 ## 2026-12-04 — Correct Hardware Attribution Across Docs, Scripts, and Space UI (`RTX 3060 12 GB`)
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
