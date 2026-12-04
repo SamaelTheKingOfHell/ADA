@@ -31,7 +31,13 @@ hf auth whoami
 ### Option A — Automated one-command script (recommended)
 
 ```bash
-python scripts/push_hf_space.py --space XSamaelX/Ada --visibility public --hardware zero-a10g
+# 1. Authenticate (`hf` CLI)
+hf auth login
+hf auth whoami
+
+# 2. Create and deploy the public Gradio + ZeroGPU Space (defaults to XSamaelX/Ada)
+# Use `uv run --with "huggingface_hub>=0.30"` if huggingface_hub is not in global Python:
+uv run --python 3.12 --with "huggingface_hub>=0.30" python scripts/push_hf_space.py
 ```
 
 What this configures automatically:
@@ -42,13 +48,7 @@ What this configures automatically:
 ### Option B — Using `hf` CLI directly
 
 ```bash
-hf repos create XSamaelX/Ada \
-  --type space \
-  --space-sdk gradio \
-  --flavor zero-a10g \
-  --env GRADIO_SSR_MODE=false \
-  --public \
-  --exist-ok
+hf repos create XSamaelX/Ada --type space --space-sdk gradio --flavor zero-a10g --env GRADIO_SSR_MODE=false --public --exist-ok
 
 # From a clean staging directory containing space/* + ada/ + ada.json + LICENSE:
 hf upload XSamaelX/Ada . --repo-type space --exclude "**/__pycache__/**"
@@ -60,13 +60,10 @@ By default, the Space loads public upstream weights (`Qwen/Qwen3-4B` + `Qwen/Qwe
 
 ```bash
 # 1. Push local weights to the Hub model repository
-python scripts/push_hf.py --repo XSamaelX/Ada --visibility private
+uv run --python 3.12 --with "huggingface_hub>=0.30" python scripts/push_hf.py --repo XSamaelX/Ada --visibility private
 
 # 2. Wire the model repo into the Space (pass --pass-hf-token if the model repo is private)
-python scripts/push_hf_space.py \
-  --space XSamaelX/Ada \
-  --model-repo XSamaelX/Ada \
-  --pass-hf-token
+uv run --python 3.12 --with "huggingface_hub>=0.30" python scripts/push_hf_space.py --space XSamaelX/Ada --model-repo XSamaelX/Ada --pass-hf-token
 ```
 
 ---
@@ -100,8 +97,7 @@ python scripts/test_space.py --local-check --with-ui-smoke
 Using `uv` cleanly in an isolated environment without modifying system Python:
 
 ```bash
-uv run --python 3.12 --with "gradio==6.33.0" --with "fastapi<0.140" --with spaces --with gradio_client --with pyyaml --with numpy --with httpx \
-  python scripts/test_space.py --local-check --with-ui-smoke
+uv run --python 3.12 --with "gradio==6.33.0" --with "fastapi<0.140" --with spaces --with gradio_client --with pyyaml --with numpy --with httpx python scripts/test_space.py --local-check --with-ui-smoke
 ```
 
 ### 4.2 Full Local GPU Execution (CUDA Host)
@@ -116,7 +112,7 @@ python space/app.py
 Once `hf spaces info XSamaelX/Ada --expand runtime` shows `RUNNING`, verify all endpoints against the hosted Space (including `@spaces.GPU` inference, manual teaching, System-2 deliberation + grounding critic, and overload simulation):
 
 ```bash
-python scripts/test_space.py --space XSamaelX/Ada
+uv run --python 3.12 --with "gradio==6.33.0" --with "fastapi<0.140" --with spaces --with gradio_client --with pyyaml --with numpy --with httpx python scripts/test_space.py --space XSamaelX/Ada
 ```
 
 If the Space is private, pass `HF_TOKEN` in the environment (`gradio_client.Client(..., token=os.environ.get("HF_TOKEN"))`).

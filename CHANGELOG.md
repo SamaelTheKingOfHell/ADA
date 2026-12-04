@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — Make `space/TESTING.md` CLI Commands Single-Line (PowerShell & Bash Safe)
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:** Replaced backslash line continuations in `space/TESTING.md` with single-line shell-agnostic commands (`uv run ...`) so copy-pasting into Windows PowerShell or bash works cleanly.
+
 ## 2026-12-04 — Set `XSamaelX/Ada` as Default Hugging Face Space & Model Repository
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
