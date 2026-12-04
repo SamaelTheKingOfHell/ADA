@@ -1,14 +1,17 @@
-"""ADA — push weights and snapshot to the HuggingFace repo XSamaelX/Ada.
+"""ADA — upload optional fine-tuned specialists, adapters, and PM checkpoints to HF Hub.
 
-The repository is configured as private. This script asserts private visibility
-before uploading weights, recipes, and a memory snapshot; code ships in the
-Space repo.
+By default the Space runs with public base models (`Qwen/Qwen3-4B` and
+`Qwen/Qwen2.5-Math-1.5B-Instruct`). Use this script when you also want to host
+local fine-tuned weights (`models/m1-merged`, `models/pm-int`, `models/adapters`)
+in a Hugging Face model repository and wire it via `ADA_HF_REPO`.
 
-    python scripts/push_hf.py
+    hf auth login
+    python scripts/push_hf.py --repo <your-username>/ada-weights --visibility private
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 from pathlib import Path
@@ -18,14 +21,11 @@ try:
 except Exception:
     pass
 
-os.environ.pop("HF_TOKEN", None)   # a stale env token overrides the stored login
-
 from huggingface_hub import HfApi  # noqa: E402
 
-REPO = "XSamaelX/Ada"
 ROOT = Path(__file__).resolve().parent.parent
 
-FOLDERS = {                       # local dir -> path in repo
+FOLDERS = {
     "models/m1-merged": "models/m1-merged",
     "models/pm-int": "models/pm-int",
     "models/adapters": "models/adapters",
@@ -34,50 +34,78 @@ FOLDERS = {                       # local dir -> path in repo
 }
 FILES = {
     "ada.json": "ada.json",
-    "memory/ada_beliefs.json": "memory/ada_beliefs.json",
-    "memory/ada_beliefs.emb.json": "memory/ada_beliefs.emb.json",
-    "memory/ada_episodes.jsonl": "memory/ada_episodes.jsonl",
-    "memory/ada_passages.jsonl": "memory/ada_passages.jsonl",
+    "LICENSE": "LICENSE",
 }
 
-README = """---
+MODEL_CARD = """---
 license: other
 ---
-# ADA
+# ADA Weights & Adapters
 
-Storage for ADA's frozen core and mind snapshot. M1 = merged Qwen3-4B (PT-BR SFT);
-PM/adapters are custom-trained. M2 (Qwen/Qwen2.5-Math-1.5B-Instruct) and the reranker
-(nvidia/llama-nemotron-rerank-vl-1b-v2) load from their upstream repos.
+Checkpoint bundle for ADA's modular cognitive architecture:
+- `models/m1-merged`: Qwen3-4B PT-BR LoRA SFT merged language specialist
+- `models/adapters`: cross-modal `TM1` / `TM2` sequence adapters
+- `models/pm-int`: orchestrator `PM` checkpoint
 
-Runtime/code lives in the private Space of the same name.
+`M2` (`Qwen/Qwen2.5-Math-1.5B-Instruct`) loads directly from upstream.
+See `LICENSE` (`ADA Revenue-Share License v1.0`).
 """
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Upload ADA model weights to HF Hub")
+    ap.add_argument("--repo", default=os.environ.get("ADA_HF_REPO", ""),
+                    help="Target HF model repository (<namespace>/<name>)")
+    ap.add_argument("--visibility", choices=["public", "private"], default="private",
+                    help="Model repo visibility (default: private)")
+    ap.add_argument("--include-memory", action="store_true",
+                    help="Also upload local memory/ files (disabled by default)")
+    args = ap.parse_args()
+
+    if not args.repo or "/" not in args.repo:
+        raise SystemExit("Pass --repo <namespace>/<name> (or set ADA_HF_REPO).")
+
     api = HfApi()
     me = api.whoami()["name"]
-    print(f"authed as {me}")
-    api.create_repo(REPO, repo_type="model", private=True, exist_ok=True)
-    info = api.repo_info(REPO, repo_type="model")
-    assert info.private, "CONFIDENTIALITY VIOLATION: repo is public — aborting"
-    print(f"repo {REPO} ok (private)")
+    print(f"Authenticated as {me}")
+    api.create_repo(
+        args.repo,
+        repo_type="model",
+        private=(args.visibility == "private"),
+        exist_ok=True,
+    )
 
-    api.upload_file(path_or_fileobj=README.encode("utf-8"),
-                    path_in_repo="README.md", repo_id=REPO)
-    for local, remote in FILES.items():
+    api.upload_file(path_or_fileobj=MODEL_CARD.encode("utf-8"),
+                    path_in_repo="README.md", repo_id=args.repo, repo_type="model")
+
+    files = dict(FILES)
+    if args.include_memory:
+        for mf in (
+            "memory/ada_beliefs.json",
+            "memory/ada_beliefs.emb.json",
+            "memory/ada_episodes.jsonl",
+            "memory/ada_passages.jsonl",
+        ):
+            files[mf] = mf
+
+    for local, remote in files.items():
         p = ROOT / local
         if p.exists():
-            api.upload_file(path_or_fileobj=str(p), path_in_repo=remote, repo_id=REPO)
+            api.upload_file(path_or_fileobj=str(p), path_in_repo=remote,
+                            repo_id=args.repo, repo_type="model")
             print(f"  file {local} -> {remote}")
+
     for local, remote in FOLDERS.items():
         p = ROOT / local
         if not p.exists():
             print(f"  skip {local} (missing)")
             continue
-        print(f"  folder {local} -> {remote} …")
-        api.upload_folder(folder_path=str(p), path_in_repo=remote, repo_id=REPO,
+        print(f"  folder {local} -> {remote} ...")
+        api.upload_folder(folder_path=str(p), path_in_repo=remote,
+                          repo_id=args.repo, repo_type="model",
                           commit_message=f"upload {remote}")
-    print("DONE — ADA is on the hub (private)")
+
+    print(f"Done: https://huggingface.co/{args.repo}")
 
 
 if __name__ == "__main__":

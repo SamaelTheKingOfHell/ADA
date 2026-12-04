@@ -32,6 +32,7 @@ Modern large language models pay for capability by packing linguistic fluency, r
 * [**RESULTS.md**](RESULTS.md) — Recorded validation-scale measurements and negative experiments.
 * [**MIND.md**](MIND.md) — Two-layer memory, calibrated belief, executive deliberation, and perception design.
 * [**ROADMAP.md**](ROADMAP.md) & [**RUNBOOK.md**](RUNBOOK.md) — Phase status and training/evaluation commands.
+* [**space/README.md**](space/README.md) & [**space/TESTING.md**](space/TESTING.md) — Hugging Face Gradio + ZeroGPU interactive Space demo and full deployment/testing setup.
 
 ---
 

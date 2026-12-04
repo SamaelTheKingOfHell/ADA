@@ -1,9 +1,8 @@
-torch
 transformers>=4.51
-huggingface_hub
-firebase-admin
-requests
-httpx
+accelerate>=0.34
+sentencepiece>=0.2
+tokenizers>=0.20
+safetensors
+numpy>=1.26
+httpx>=0.27
 fastembed
-gradio>=4.44
-spaces

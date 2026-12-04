@@ -1,15 +1,18 @@
-"""ADA — build the PRIVATE HF Space (spaces/XSamaelX/Ada) and leave it PAUSED.
+"""ADA — create/update and configure a Hugging Face Gradio + ZeroGPU Space.
 
-The Space is her cloud body: console UI + LAMINUS bridge, weights pulled from
-the private model repo at boot. Created paused — zero compute until the
-Commander presses start (and optionally attaches a GPU).
+Uploads the standalone demo (`space/app.py`, `space/requirements.txt`,
+`space/README.md`), core `ada/` package, `ada.json`, `LICENSE`, and
+`TECHNICAL_REPORT.md` to a Hugging Face Space configured for ZeroGPU.
 
-    python scripts/push_hf_space.py
+Examples:
+    hf auth login
+    python scripts/push_hf_space.py --space <your-username>/ada-demo
+    python scripts/push_hf_space.py --space <your-username>/ada-demo --model-repo <your-username>/ada-weights
 """
 
 from __future__ import annotations
 
-import json
+import argparse
 import os
 import sys
 from pathlib import Path
@@ -19,57 +22,95 @@ try:
 except Exception:
     pass
 
-os.environ.pop("HF_TOKEN", None)   # stale env token overrides the stored login
-
 from huggingface_hub import HfApi, get_token  # noqa: E402
 
-SPACE = "XSamaelX/Ada"
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
-    api = HfApi()
-    print(f"authed as {api.whoami()['name']}")
-    # Gradio SDK so the Space can use ZeroGPU (per-call GPU lease). create_repo's
-    # space_sdk only applies on first creation; the README front-matter (sdk:
-    # gradio, app_file: app.py) is the authority on every push.
-    api.create_repo(SPACE, repo_type="space", space_sdk="gradio",
-                    private=True, exist_ok=True)
-    info = api.repo_info(SPACE, repo_type="space")
-    assert info.private, "CONFIDENTIALITY VIOLATION: space is public — aborting"
+    ap = argparse.ArgumentParser(description="Push ADA demo to a Hugging Face ZeroGPU Space")
+    ap.add_argument("--space", default=os.environ.get("ADA_SPACE_ID", ""),
+                    help="Target Space id (<namespace>/<name>)")
+    ap.add_argument("--visibility", choices=["public", "private"], default="public",
+                    help="Space visibility (default: public)")
+    ap.add_argument("--hardware", default="zero-a10g",
+                    help="Space hardware flavor (default: zero-a10g)")
+    ap.add_argument("--model-repo", default=os.environ.get("ADA_HF_REPO", ""),
+                    help="Optional HF model repo (<ns>/<repo>) holding custom weights")
+    ap.add_argument("--pass-hf-token", action="store_true",
+                    help="Store active HF token as Space secret HF_TOKEN (needed only for private model repos)")
+    ap.add_argument("--pause", action="store_true",
+                    help="Pause Space after upload instead of leaving it active")
+    args = ap.parse_args()
 
-    # space scaffolding at the repo root (Gradio SDK runs app.py)
-    for name in ("app.py", "requirements.txt", "README.md"):
-        api.upload_file(path_or_fileobj=str(ROOT / "space" / name),
-                        path_in_repo=name, repo_id=SPACE, repo_type="space")
-    # retire the old Docker-SDK scaffolding if it lingers from a prior push
+    if not args.space or "/" not in args.space:
+        raise SystemExit("Pass --space <namespace>/<name> (or set ADA_SPACE_ID).")
+
+    api = HfApi()
+    try:
+        who = api.whoami()
+    except Exception as exc:
+        raise SystemExit(
+            f"Not logged in to Hugging Face ({exc}). Run `hf auth login` first."
+        ) from exc
+    print(f"Authenticated as {who['name']}")
+
+    is_private = args.visibility == "private"
+    api.create_repo(
+        args.space,
+        repo_type="space",
+        space_sdk="gradio",
+        space_hardware=args.hardware,
+        private=is_private,
+        exist_ok=True,
+    )
+
+    for src, dst in (
+        ("space/app.py", "app.py"),
+        ("space/requirements.txt", "requirements.txt"),
+        ("space/README.md", "README.md"),
+        ("space/TESTING.md", "TESTING.md"),
+        ("ada.json", "ada.json"),
+        ("LICENSE", "LICENSE"),
+        ("TECHNICAL_REPORT.md", "TECHNICAL_REPORT.md"),
+    ):
+        p = ROOT / src
+        if p.exists():
+            api.upload_file(path_or_fileobj=str(p), path_in_repo=dst,
+                            repo_id=args.space, repo_type="space")
+
+    api.upload_folder(
+        folder_path=str(ROOT / "ada"),
+        path_in_repo="ada",
+        repo_id=args.space,
+        repo_type="space",
+        ignore_patterns=["**/__pycache__/**", "*.pyc"],
+    )
+
     for stale in ("Dockerfile", "boot.py"):
         try:
-            api.delete_file(stale, repo_id=SPACE, repo_type="space")
+            api.delete_file(stale, repo_id=args.space, repo_type="space")
         except Exception:
             pass
-    # core package uploaded to the Space repo
-    for folder in ("ada", "dashboard"):
-        api.upload_folder(folder_path=str(ROOT / folder), path_in_repo=folder,
-                          repo_id=SPACE, repo_type="space",
-                          ignore_patterns=["**/__pycache__/**", "*.pyc"])
-    api.upload_file(path_or_fileobj=str(ROOT / "ada.json"),
-                    path_in_repo="ada.json", repo_id=SPACE, repo_type="space")
-    print("code uploaded")
 
-    # secrets: weights pull + bridge credentials
-    api.add_space_secret(SPACE, "HF_TOKEN", get_token())
-    sa = (ROOT / "secrets" / "laminus-bridge-sa.json")
-    if sa.exists():
-        api.add_space_secret(SPACE, "LAMINUS_SA_JSON",
-                             sa.read_text(encoding="utf-8"))
-        print("secrets set (HF_TOKEN, LAMINUS_SA_JSON)")
+    # Recommended for Gradio 6 spaces with multi-GB model downloads on cold boot.
+    api.add_space_variable(args.space, "GRADIO_SSR_MODE", "false")
+    if args.model_repo:
+        api.add_space_variable(args.space, "ADA_HF_REPO", args.model_repo)
+
+    if args.pass_hf_token:
+        tok = get_token()
+        if not tok:
+            raise SystemExit("--pass-hf-token requested, but no HF token is available.")
+        api.add_space_secret(args.space, "HF_TOKEN", tok)
+
+    if args.pause:
+        api.pause_space(args.space)
+        print(f"Uploaded and paused: https://huggingface.co/spaces/{args.space}")
     else:
-        print("secrets set (HF_TOKEN only — no SA key found)")
-
-    api.pause_space(SPACE)
-    print(f"DONE — https://huggingface.co/spaces/{SPACE} is PRIVATE and PAUSED "
-          f"(zero compute until you start it)")
+        print(f"Uploaded and building: https://huggingface.co/spaces/{args.space}")
+        print(f"Next: hf spaces logs {args.space} --build --follow")
+        print(f"Test: python scripts/test_space.py --space {args.space}")
 
 
 if __name__ == "__main__":

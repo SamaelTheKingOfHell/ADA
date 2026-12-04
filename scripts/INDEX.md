@@ -12,4 +12,7 @@ Run order: `fetch_data` → `finetune_m1` + `distill_m2` → `train_adapters` �
 | `train_pm_routing.py` | 3 | PM routing head — supervised on the SMAI routing set; ≥85% gate. |
 | `train_pm_grpo.py` | 3 | PM memory controller — GRPO; reward = decoded F1 − recall penalty. |
 | `run_eval.py` | 5 | End-to-end eval: ADA vs M1-alone vs tool-agent on Canarim (decoded F1). |
+| `push_hf.py` | Hub | Upload optional fine-tuned specialists, adapters, and PM checkpoints to a Hugging Face model repo. |
+| `push_hf_space.py` | Hub | Create/update a Hugging Face Gradio + ZeroGPU Space and upload the demo package. |
+| `test_space.py` | Hub | Validate Space frontmatter/requirements/ZeroGPU order (`--local-check`) and test Gradio endpoints locally or live (`--space`). |
 | `start_runtime.ps1` | Runtime | Selects a CUDA-capable Python, wakes private ICE, and starts the local console with bounded VRAM settings. |

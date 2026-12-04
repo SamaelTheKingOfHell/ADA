@@ -36,7 +36,7 @@ Root directory for **ADA** (`Projects/ai/ADA`), a modular cognitive architecture
 | `ada/` | Main Python package (`config`, `representation`, `specialists`, `adapters`, `orchestrator`, `ice`, `executive`, `skills`, `senses`, `pipeline`, `eval`, `cli`, `serve`, `zerogpu`). |
 | `scripts/` | Training, distillation, alignment, routing, GRPO, benchmark evaluation, and runtime launch scripts. |
 | `dashboard/` | Standalone local web console (`server.py`, `brain.py`, `index.html`) and remote reverse bridge (`bridge_laminus.py`). |
-| `space/` | Cloud runtime adapter (`Gradio` + `FastAPI` + ZeroGPU leasing). |
+| `space/` | Hugging Face Space Gradio + ZeroGPU demo (`app.py`, `README.md`, `requirements.txt`, `TESTING.md`). |
 | `tests/` | Automated `pytest` suite covering config, data loaders, ICE clients, shared representation, adapters, PM, and skill recipes. |
 | `.mind/` | Repository symbolic index in belief-store format. |
 | `data/` | Local JSONL training and evaluation datasets (gitignored). |

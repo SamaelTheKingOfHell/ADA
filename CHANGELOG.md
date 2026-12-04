@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-04 — Overhaul Hugging Face Space (`ZeroGPU` + Gradio 6) and Complete Test & Deploy Setup
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:**
+  - `space/app.py`: Rebuilt into a ZeroGPU-compliant 4-tab Gradio 6 application (`Ask & Brain Trace` `@spaces.GPU`, `Teach Manually & Inspect ICE` CPU tab with presets and Layer-2 A/B toggle/wipe, `System-2 Deliberation & Critic` `@spaces.GPU`, `Context-Overload Simulator` CPU tab) with `import spaces` before `torch`/`transformers`, eager `.to("cuda")` `bfloat16` loading (`max_vram_gb=None`, `inference_quant="none"`), per-visitor `gr.State` isolation via `tempfile.TemporaryDirectory`, public default Hub weights (`Qwen/Qwen3-4B`, `Qwen/Qwen2.5-Math-1.5B-Instruct`) with optional `ADA_HF_REPO`, `ADA_SPACE_NO_MODELS=1` smoke guard, and `demo.launch(..., theme=gr.themes.Citrus(), css=CSS, mcp_server=True)`.
+  - `space/README.md`: Rewrote Hugging Face Space YAML frontmatter (`sdk: gradio`, `sdk_version: 6.33.0`, `app_file: app.py`, `short_description` <= 60 chars quoted for YAML, `python_version: "3.12"`, `startup_duration_timeout: 1h`, `license: other`) and removed legacy secrecy text.
+  - `space/requirements.txt`: Unpinned platform-managed packages (`gradio`, `spaces`, `huggingface_hub`, `torch`, `firebase-admin`, `requests`) while retaining runtime deps (`transformers`, `accelerate`, `sentencepiece`, `tokenizers`, `safetensors`, `numpy`, `httpx`, `fastembed`).
+  - `space/TESTING.md` & `space/INDEX.md`: Added complete Hub authentication (`hf auth login`), Space creation/deployment, build/runtime log monitoring, local `uv` smoke verification, `gradio_client` Space test suite, and manual browser walkthrough checklist; removed obsolete `space/boot.py` and `space/Dockerfile`.
+  - `scripts/push_hf_space.py`, `scripts/push_hf.py`, `scripts/test_space.py`, `tests/test_space.py`, `README.md`, `INDEX.md`, `scripts/INDEX.md`, `tests/INDEX.md`: Parameterized deployment scripts (`--space`, `--repo`, `--hardware zero-a10g`, `--model-repo`, `--pass-hf-token`, `GRADIO_SSR_MODE=false`), scrubbed hardcoded personal repo/service-account names, and added static + live/local HTTP `gradio_client` + pytest verification.
+- **Verification:**
+  - `python scripts/test_space.py --local-check --with-ui-smoke`: passed (static YAML/`requirements.txt`/AST ZeroGPU checks + local Gradio HTTP UI across all 10 named API routes under `ADA_SPACE_NO_MODELS=1`).
+  - `pytest -v`: 16 passed in 8.27s (`test_adapters.py`, `test_config.py`, `test_data.py`, `test_ice_clients.py`, `test_representation.py`, `test_skills.py`, `test_space.py`).
+  - `node scripts/check-no-mock.cjs --worktree` and `--worktree --include-docs`: 0 findings, 0 justified.
+  - `hf` CLI `2.6.0` installed (`uv tool install "huggingface_hub>=0.30"`); live Hub deployment deferred pending interactive user authentication (`hf auth login`).
+
 ## 2026-12-04 — Add Commercial Revenue-Share License (1% Above $1,000 USD)
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
