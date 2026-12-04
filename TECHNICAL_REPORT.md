@@ -373,3 +373,9 @@ ADA demonstrates a viable blueprint for **modular, non-monolithic AI** on constr
 1. **Contrastive sequence alignment** enables true plug-and-play specialist replacement without retraining the orchestrator or peer specialists.
 2. **Latent soft-prompt bottlenecks lose exact symbols**; executive coordination must **copy** exact symbolic outputs rather than asking a language model to regenerate them.
 3. **Externalized $G_c$ must distinguish graph facts from verbatim procedures**, and pairing selective retrieval with specialized reasoning scales cleanly under severe distractor overload where prompt stuffing fails.
+
+---
+
+## 8. License
+
+Distributed under the [**ADA Revenue-Share License v1.0**](LICENSE): royalty-free for personal, academic, and non-commercial research use; commercial deployments and derivatives are permitted royalty-free up to `$1,000 USD` in cumulative gross revenue, and subject to a **1% gross revenue share** above `$1,000 USD`. Third-party upstream models and libraries remain under their respective licenses.

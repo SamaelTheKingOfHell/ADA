@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-04 — Add Commercial Revenue-Share License (1% Above $1,000 USD)
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Task / Scope:** Add a source-available commercial revenue-share [`LICENSE`](LICENSE) governing ADA's architecture and software (free for non-commercial/research; 1% gross revenue royalty above `$1,000 USD`).
+- **Changes:**
+  - Created [`LICENSE`](LICENSE) (`ADA Revenue-Share License v1.0`: free non-commercial/personal/research grant; royalty-free up to `$1,000 USD` cumulative commercial gross revenue; `1%` gross revenue share above `$1,000 USD`; third-party models/deps governed by upstream licenses; warranty/liability disclaimers and legal-review notice).
+  - Updated [`pyproject.toml`](pyproject.toml) (`license = { file = "LICENSE" }`), [`README.md`](README.md) (`## License`), [`TECHNICAL_REPORT.md`](TECHNICAL_REPORT.md) (`## 8. License`), and [`INDEX.md`](INDEX.md).
+- **Checks Performed:**
+  - Validated [`pyproject.toml`](pyproject.toml) TOML syntax via Python `tomllib`.
+  - Ran `check-no-mock.cjs` (`--worktree` and `--worktree --include-docs`).
+  - Ran `pytest` (`D:\Anaconda\python.exe -m pytest -v`: `8 passed, 3 skipped`).
+- **Status / Next Action:** Ready for legal review before commercial/public distribution.
+
 ## 2026-12-04 — Refocus README on Core Premise & Remove Secrecy Boilerplate
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.

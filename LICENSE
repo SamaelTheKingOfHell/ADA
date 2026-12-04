@@ -1,0 +1,115 @@
+ADA Revenue-Share License v1.0
+Copyright (c) 2026 The ADA Authors and Rights Holders. All rights reserved.
+
+This license governs the software, trained adapter/orchestrator artifacts,
+skill and strategy schemas, architectural specifications, and documentation
+contained in the ADA repository (collectively, the "Licensed Work").
+
+NOTE: This is a custom source-available commercial revenue-share license.
+Review by qualified legal counsel is recommended prior to relying on it for
+jurisdiction-specific commercial enforcement.
+
+-------------------------------------------------------------------------------
+1. DEFINITIONS
+-------------------------------------------------------------------------------
+- "Licensor" means the copyright holder(s) and rights holder(s) of the
+  Licensed Work.
+- "Licensee" means any individual, organization, or legal entity exercising
+  rights granted under this License.
+- "Licensed Work" means all source code, configuration files, documentation,
+  architectural specifications, declarative skill/strategy definitions, and
+  original weights or artifacts included in this repository, as well as any
+  modifications or derivative implementations derived from them.
+- "Commercial Use" means any use, hosting, deployment, integration, consulting,
+  or distribution of the Licensed Work (or any product, API, model pipeline,
+  or service built upon the Licensed Work or implementing its architecture from
+  this repository) primarily intended for or directed toward commercial
+  advantage or monetary compensation.
+- "Gross Revenue" means all worldwide gross revenue actually billed or received
+  by Licensee and its affiliates directly or indirectly attributable to
+  products, services, APIs, subscriptions, enterprise deployments, or licenses
+  incorporating or derived from the Licensed Work, less only statutory value-
+  added or sales taxes, verified refunds, and chargebacks.
+
+-------------------------------------------------------------------------------
+2. NON-COMMERCIAL, PERSONAL, AND RESEARCH LICENSE (ROYALTY-FREE)
+-------------------------------------------------------------------------------
+Subject to compliance with this License, Licensor grants Licensee a worldwide,
+non-exclusive, royalty-free, non-transferable license to use, copy, modify,
+study, benchmark, and publish academic or research findings based on the
+Licensed Work strictly for personal, educational, or non-commercial research
+purposes, provided that:
+  (a) all copyright notices and a complete copy of this LICENSE file are
+      retained in all copies and substantial portions of the Licensed Work; and
+  (b) any modified files carry prominent notices stating that Licensee changed
+      the files.
+
+-------------------------------------------------------------------------------
+3. COMMERCIAL USE & SHARED REVENUE GRANT (1% ABOVE $1,000 USD)
+-------------------------------------------------------------------------------
+Subject to compliance with this License, Licensor grants Licensee a worldwide,
+non-exclusive license to use, modify, integrate, and deploy the Licensed Work
+for Commercial Use, subject to the following revenue-share terms:
+
+  (a) Revenue-Free Tier ($1,000 USD Threshold):
+      Commercial Use is royalty-free so long as cumulative Gross Revenue
+      attributable to the Licensed Work does not exceed One Thousand United
+      States Dollars ($1,000 USD).
+
+  (b) Shared Revenue Royalty (1% Above $1,000 USD):
+      Once cumulative Gross Revenue exceeds $1,000 USD, Licensee shall pay
+      Licensor a continuing royalty equal to ONE PERCENT (1.0%) of all Gross
+      Revenue above the $1,000 USD threshold.
+
+  (c) Notice, Reporting, and Payment Schedule:
+      - Within thirty (30) days after first exceeding $1,000 USD in cumulative
+        Gross Revenue, Licensee must notify Licensor in writing through the
+        official maintainer contact or repository distribution channel to
+        establish royalty reporting and remittance details.
+      - Royalties accrue quarterly and are due within thirty (30) days
+        following the end of each calendar quarter, accompanied by a written
+        summary statement of Gross Revenue for that period.
+      - Licensee shall maintain reasonable accounting records sufficient to
+        verify reported Gross Revenue for at least three (3) years.
+
+-------------------------------------------------------------------------------
+4. THIRD-PARTY MODELS AND DEPENDENCIES
+-------------------------------------------------------------------------------
+Upstream pretrained models, libraries, and datasets referenced or loaded by
+the Licensed Work (including, without limitation, Qwen, Nemotron, faster-
+whisper, PyTorch, Hugging Face Transformers, and evaluation datasets) are NOT
+covered by this License and remain governed solely by their respective
+upstream licenses.
+
+-------------------------------------------------------------------------------
+5. ATTRIBUTION AND RESTRICTIONS
+-------------------------------------------------------------------------------
+- Licensee shall preserve this LICENSE file and original copyright and
+  attribution notices in all distributions, repositories, and commercial
+  documentation describing systems built on the Licensed Work.
+- Nothing in this License grants permission to use the names, trademarks, or
+  endorsements of Licensor or contributors without prior written consent,
+  except as required for accurate factual attribution of the ADA work.
+
+-------------------------------------------------------------------------------
+6. TERMINATION
+-------------------------------------------------------------------------------
+This License and all rights granted hereunder terminate automatically if
+Licensee materially breaches any term (including failure to report or remit
+royalties due under Section 3) and fails to cure such breach within thirty (30)
+days of written notice or discovery of the breach.
+
+-------------------------------------------------------------------------------
+7. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+-------------------------------------------------------------------------------
+THE LICENSED WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, OR NON-INFRINGEMENT.
+
+IN NO EVENT SHALL LICENSOR OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THE LICENSED
+WORK, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

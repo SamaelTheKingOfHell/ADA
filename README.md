@@ -75,3 +75,12 @@ python scripts/test_executive.py
 ```
 
 Running full specialist inference or training benchmarks requires CUDA PyTorch, `transformers`, `accelerate`, and `bitsandbytes` (see [RUNBOOK.md](RUNBOOK.md) and [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md#6-current-implementation-state-gaps--known-regressions) for current environment prerequisites).
+
+---
+
+## License
+
+ADA is released under the [**ADA Revenue-Share License v1.0**](LICENSE):
+* **Non-commercial, personal, and research use:** Royalty-free (`0%`).
+* **Commercial use (`<= $1,000 USD` cumulative gross revenue):** Royalty-free (`0%`).
+* **Commercial use (`> $1,000 USD` cumulative gross revenue):** **1% gross revenue share** on revenue above `$1,000 USD`, payable quarterly (upstream models and dependencies remain under their own licenses).

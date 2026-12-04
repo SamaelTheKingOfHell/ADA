@@ -16,6 +16,7 @@ Root directory for **ADA** (`Projects/ai/ADA`), a modular cognitive architecture
 | `ROADMAP.md` | Phased build plan and completion checklist across Phases 0–5 and Phase M. |
 | `RUNBOOK.md` | End-to-end training, alignment, and evaluation sequence. |
 | `DEPLOY.md` | Memory compartmentalization contract and local/service endpoint specs. |
+| `LICENSE` | ADA Revenue-Share License v1.0 (free non-commercial/research; 1% commercial gross revenue above `$1,000 USD`). |
 | `CHANGELOG.md` | Dated repository change history, verification status, and model attribution. |
 | `INDEX.md` | Root repository directory and file index. |
 
