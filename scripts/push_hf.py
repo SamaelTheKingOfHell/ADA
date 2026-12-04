@@ -6,7 +6,7 @@ local fine-tuned weights (`models/m1-merged`, `models/pm-int`, `models/adapters`
 in a Hugging Face model repository and wire it via `ADA_HF_REPO`.
 
     hf auth login
-    python scripts/push_hf.py --repo <your-username>/ada-weights --visibility private
+    python scripts/push_hf.py --repo XSamaelX/Ada --visibility private
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ except Exception:
 from huggingface_hub import HfApi  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_REPO = "XSamaelX/Ada"
 
 FOLDERS = {
     "models/m1-merged": "models/m1-merged",
@@ -54,8 +55,8 @@ See `LICENSE` (`ADA Revenue-Share License v1.0`).
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Upload ADA model weights to HF Hub")
-    ap.add_argument("--repo", default=os.environ.get("ADA_HF_REPO", ""),
-                    help="Target HF model repository (<namespace>/<name>)")
+    ap.add_argument("--repo", default=os.environ.get("ADA_HF_REPO", DEFAULT_REPO),
+                    help=f"Target HF model repository (default: {DEFAULT_REPO})")
     ap.add_argument("--visibility", choices=["public", "private"], default="private",
                     help="Model repo visibility (default: private)")
     ap.add_argument("--include-memory", action="store_true",
@@ -63,7 +64,7 @@ def main() -> None:
     args = ap.parse_args()
 
     if not args.repo or "/" not in args.repo:
-        raise SystemExit("Pass --repo <namespace>/<name> (or set ADA_HF_REPO).")
+        raise SystemExit(f"Pass --repo <namespace>/<name> (default: {DEFAULT_REPO}).")
 
     api = HfApi()
     me = api.whoami()["name"]

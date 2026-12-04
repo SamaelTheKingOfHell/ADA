@@ -31,7 +31,7 @@ hf auth whoami
 ### Option A — Automated one-command script (recommended)
 
 ```bash
-python scripts/push_hf_space.py --space <your-username>/ada-demo --visibility public --hardware zero-a10g
+python scripts/push_hf_space.py --space XSamaelX/Ada --visibility public --hardware zero-a10g
 ```
 
 What this configures automatically:
@@ -42,7 +42,7 @@ What this configures automatically:
 ### Option B — Using `hf` CLI directly
 
 ```bash
-hf repos create <your-username>/ada-demo \
+hf repos create XSamaelX/Ada \
   --type space \
   --space-sdk gradio \
   --flavor zero-a10g \
@@ -51,7 +51,7 @@ hf repos create <your-username>/ada-demo \
   --exist-ok
 
 # From a clean staging directory containing space/* + ada/ + ada.json + LICENSE:
-hf upload <your-username>/ada-demo . --repo-type space --exclude "**/__pycache__/**"
+hf upload XSamaelX/Ada . --repo-type space --exclude "**/__pycache__/**"
 ```
 
 ### Optional — Use Your Own Fine-Tuned Weights (`ADA_HF_REPO`)
@@ -59,13 +59,13 @@ hf upload <your-username>/ada-demo . --repo-type space --exclude "**/__pycache__
 By default, the Space loads public upstream weights (`Qwen/Qwen3-4B` + `Qwen/Qwen2.5-Math-1.5B-Instruct`). To use fine-tuned PT-BR `m1-merged`, aligned `TM1`/`TM2` adapters, and `PM` checkpoints instead:
 
 ```bash
-# 1. Push local weights to a Hub model repository
-python scripts/push_hf.py --repo <your-username>/ada-weights --visibility private
+# 1. Push local weights to the Hub model repository
+python scripts/push_hf.py --repo XSamaelX/Ada --visibility private
 
 # 2. Wire the model repo into the Space (pass --pass-hf-token if the model repo is private)
 python scripts/push_hf_space.py \
-  --space <your-username>/ada-demo \
-  --model-repo <your-username>/ada-weights \
+  --space XSamaelX/Ada \
+  --model-repo XSamaelX/Ada \
   --pass-hf-token
 ```
 
@@ -75,13 +75,13 @@ python scripts/push_hf_space.py \
 
 ```bash
 # Check Space runtime stage and hardware state
-hf spaces info <your-username>/ada-demo --expand runtime
+hf spaces info XSamaelX/Ada --expand runtime
 
 # Stream build logs (find the first error if build fails)
-hf spaces logs <your-username>/ada-demo --build --follow
+hf spaces logs XSamaelX/Ada --build --follow
 
 # Stream runtime logs (verify model loading completes without CPU fallback warnings)
-hf spaces logs <your-username>/ada-demo --follow
+hf spaces logs XSamaelX/Ada --follow
 ```
 
 ---
@@ -113,10 +113,10 @@ python space/app.py
 
 ### 4.3 Live Hugging Face Space Verification (`gradio_client`)
 
-Once `hf spaces info <your-username>/ada-demo --expand runtime` shows `RUNNING`, verify all endpoints against the hosted Space (including `@spaces.GPU` inference, manual teaching, System-2 deliberation + grounding critic, and overload simulation):
+Once `hf spaces info XSamaelX/Ada --expand runtime` shows `RUNNING`, verify all endpoints against the hosted Space (including `@spaces.GPU` inference, manual teaching, System-2 deliberation + grounding critic, and overload simulation):
 
 ```bash
-python scripts/test_space.py --space <your-username>/ada-demo
+python scripts/test_space.py --space XSamaelX/Ada
 ```
 
 If the Space is private, pass `HF_TOKEN` in the environment (`gradio_client.Client(..., token=os.environ.get("HF_TOKEN"))`).

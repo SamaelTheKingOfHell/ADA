@@ -6,8 +6,8 @@ Uploads the standalone demo (`space/app.py`, `space/requirements.txt`,
 
 Examples:
     hf auth login
-    python scripts/push_hf_space.py --space <your-username>/ada-demo
-    python scripts/push_hf_space.py --space <your-username>/ada-demo --model-repo <your-username>/ada-weights
+    python scripts/push_hf_space.py
+    python scripts/push_hf_space.py --space XSamaelX/Ada --model-repo XSamaelX/Ada --pass-hf-token
 """
 
 from __future__ import annotations
@@ -25,18 +25,19 @@ except Exception:
 from huggingface_hub import HfApi, get_token  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SPACE = "XSamaelX/Ada"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Push ADA demo to a Hugging Face ZeroGPU Space")
-    ap.add_argument("--space", default=os.environ.get("ADA_SPACE_ID", ""),
-                    help="Target Space id (<namespace>/<name>)")
+    ap.add_argument("--space", default=os.environ.get("ADA_SPACE_ID", DEFAULT_SPACE),
+                    help=f"Target Space id (default: {DEFAULT_SPACE})")
     ap.add_argument("--visibility", choices=["public", "private"], default="public",
                     help="Space visibility (default: public)")
     ap.add_argument("--hardware", default="zero-a10g",
                     help="Space hardware flavor (default: zero-a10g)")
     ap.add_argument("--model-repo", default=os.environ.get("ADA_HF_REPO", ""),
-                    help="Optional HF model repo (<ns>/<repo>) holding custom weights")
+                    help="Optional HF model repo (e.g. XSamaelX/Ada) holding custom weights")
     ap.add_argument("--pass-hf-token", action="store_true",
                     help="Store active HF token as Space secret HF_TOKEN (needed only for private model repos)")
     ap.add_argument("--pause", action="store_true",
@@ -44,7 +45,7 @@ def main() -> None:
     args = ap.parse_args()
 
     if not args.space or "/" not in args.space:
-        raise SystemExit("Pass --space <namespace>/<name> (or set ADA_SPACE_ID).")
+        raise SystemExit(f"Pass --space <namespace>/<name> (default: {DEFAULT_SPACE}).")
 
     api = HfApi()
     try:

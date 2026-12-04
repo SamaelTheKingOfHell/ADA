@@ -26,7 +26,7 @@ Interactive demonstration of **ADA** (*Intelligence as coordination, not scale*)
 ## Configuration
 
 * **Default public mode:** Loads `Qwen/Qwen3-4B` ($M_1$) and `Qwen/Qwen2.5-Math-1.5B-Instruct` ($M_2$) in `bfloat16` on ZeroGPU (`zero-a10g`) with zero private credentials required.
-* **Optional custom weights (`ADA_HF_REPO`):** Set `ADA_HF_REPO=<namespace>/<model-repo>` (plus `HF_TOKEN` secret if private) to pull fine-tuned `models/m1-merged`, `models/adapters`, and `models/pm-int`.
+* **Optional custom weights (`ADA_HF_REPO`):** Set `ADA_HF_REPO=XSamaelX/Ada` (plus `HF_TOKEN` secret if private) to pull fine-tuned `models/m1-merged`, `models/adapters`, and `models/pm-int`.
 * **Testing & Setup:** See [`TESTING.md`](TESTING.md) and `scripts/test_space.py` for complete `hf` CLI login, Space deployment, log inspection, local smoke testing, and live `gradio_client` verification.
 
 ## License

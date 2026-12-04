@@ -12,7 +12,7 @@ Follows the Hugging Face Spaces verification ladder:
 
 Examples:
     python scripts/test_space.py --local-check --with-ui-smoke
-    python scripts/test_space.py --space <your-username>/ada-demo
+    python scripts/test_space.py --space XSamaelX/Ada
 """
 
 from __future__ import annotations
@@ -317,7 +317,7 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=45,
                     help="Local UI startup timeout in seconds")
     ap.add_argument("--space", default=None,
-                    help="Live Hugging Face Space id (<namespace>/<name>) to test")
+                    help="Live Hugging Face Space id to test (e.g. XSamaelX/Ada)")
     ap.add_argument("--skip-gpu", action="store_true",
                     help="Skip @spaces.GPU endpoint calls when testing live Space")
     args = ap.parse_args()

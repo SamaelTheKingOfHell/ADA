@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 — Set `XSamaelX/Ada` as Default Hugging Face Space & Model Repository
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:**
+  - Restored `XSamaelX/Ada` as the default `--space` / `--repo` target in `scripts/push_hf_space.py` (`DEFAULT_SPACE = "XSamaelX/Ada"`) and `scripts/push_hf.py` (`DEFAULT_REPO = "XSamaelX/Ada"`), while preserving `ADA_SPACE_ID` / `ADA_HF_REPO` / CLI override flags.
+  - Replaced generic username examples with `XSamaelX/Ada` across `space/TESTING.md`, `space/README.md`, and `scripts/test_space.py`.
+- **Verification:** `scripts/test_space.py --local-check --with-ui-smoke`, `pytest -v`, and `node scripts/check-no-mock.cjs` (`--worktree` + `--worktree --include-docs`).
+
 ## 2026-12-04 — Overhaul Hugging Face Space (`ZeroGPU` + Gradio 6) and Complete Test & Deploy Setup
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
