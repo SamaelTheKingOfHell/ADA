@@ -8,7 +8,7 @@ app_file: app.py
 pinned: false
 ---
 
-# ADA — CONFIDENTIAL (Imperial Trade Secret)
+# ADA
 
 Private Space. **Keep paused unless turned on** — that is the whole point:
 zero compute until the Commander wakes her.

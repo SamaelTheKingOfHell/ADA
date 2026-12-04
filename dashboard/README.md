@@ -1,6 +1,6 @@
 # ADA Console
 
-> **CONFIDENTIAL — Imperial Trade Secret.** A standalone, local dashboard for ADA. Its
+> A standalone, local dashboard for ADA. Its
 > own thing — it touches only ADA's **isolated** components, never the Empire's hive mind.
 
 A place to **speak with her**, **watch her brain** as she answers, and **teach her like a

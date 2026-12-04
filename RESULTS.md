@@ -1,6 +1,6 @@
 # ADA — Results
 
-> **CONFIDENTIAL — Imperial Trade Secret.** Validation-scale results, honestly reported.
+> Validation-scale results, honestly reported.
 
 All trained and measured on a single RTX 5070 Ti (16 GB). No fabricated metrics; no
 embedding-space proxies; every headline number is **decoded text** with real specialists.

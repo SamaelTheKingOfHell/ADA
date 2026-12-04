@@ -1,7 +1,5 @@
 # Objective: ADA
 
-> **CONFIDENTIAL — Imperial Trade Secret.** Private asset. No public remotes.
-
 ## The Core Idea
 
 Most AI capability today is bought with **brute-force scale**: pour the entire world —

@@ -1,7 +1,5 @@
 # ADA — Deployment & Delegator Hookup
 
-> **CONFIDENTIAL — Imperial Trade Secret.**
-
 ## 1. Memory compartmentalization (NON-NEGOTIABLE)
 
 ADA must **never** read or write the Empire's shared hive mind. It uses the same

@@ -48,7 +48,7 @@ def main() -> None:
             api.delete_file(stale, repo_id=SPACE, repo_type="space")
         except Exception:
             pass
-    # her code (the trade secret rides in the PRIVATE space repo)
+    # core package uploaded to the Space repo
     for folder in ("ada", "dashboard"):
         api.upload_folder(folder_path=str(ROOT / folder), path_in_repo=folder,
                           repo_id=SPACE, repo_type="space",

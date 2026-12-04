@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-04 — Refocus README on Core Premise & Remove Secrecy Boilerplate
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Task / Scope:** Rewrite [`README.md`](README.md) around ADA's core premise (decoupling language, logic, and crystallized knowledge/skills; $G_f$ vs. $G_c$; cross-modal modularity; copy-assembly; context-overload resilience) and strip all `CONFIDENTIAL — Imperial Trade Secret` / `Private asset` / `No public remotes` banners across the repository.
+- **Changes:**
+  - Rewrote [`README.md`](README.md) with zero secrecy boilerplate and updated architecture/results/docs/quick-start overview linking [`TECHNICAL_REPORT.md`](TECHNICAL_REPORT.md).
+  - Removed secrecy/trade-secret banners and descriptions from [`OBJECTIVE.md`](OBJECTIVE.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`RESULTS.md`](RESULTS.md), [`MIND.md`](MIND.md), [`DEPLOY.md`](DEPLOY.md), [`RUNBOOK.md`](RUNBOOK.md), [`dashboard/README.md`](dashboard/README.md), [`space/README.md`](space/README.md), [`space/Dockerfile`](space/Dockerfile), [`pyproject.toml`](pyproject.toml), [`scripts/push_hf.py`](scripts/push_hf.py), and [`scripts/push_hf_space.py`](scripts/push_hf_space.py).
+- **Checks Performed:**
+  - Verified zero remaining secrecy/trade-secret banners via repository scan across `*.md`, `*.py`, `*.toml`, `*.json`, `*.html`, `*.ps1`, `*.txt`, and `Dockerfile`.
+  - Ran `check-no-mock.cjs` (`--worktree` and `--worktree --include-docs`).
+  - Ran `pytest` (`D:\Anaconda\python.exe -m pytest -v`: `8 passed, 3 skipped`).
+- **Status / Next Action:** Ready to share cleanly.
+
 ## 2026-12-04 — Technical Design Report, Root Index & Changelog Scaffolding
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.

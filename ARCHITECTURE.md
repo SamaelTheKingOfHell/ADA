@@ -1,8 +1,5 @@
 # ADA — Architecture
 
-> **CONFIDENTIAL — Imperial Trade Secret.** This repository and its memory-fabric
-> design are private imperial assets. No public remotes, no external publishing.
->
 > Source of truth for ADA's design. If an implementation decision contradicts this
 > document, the implementation is wrong. Update this file *before* changing the
 > architecture, not after.
@@ -179,7 +176,7 @@ final ordered sequence, sourced from the specialists and decoded to text.
 
 ---
 
-## 7. ICE = Crystallized Intelligence  ⚠ PRIVATE / TRADE SECRET
+## 7. ICE = Crystallized Intelligence
 
 ICE is ADA's **crystallized intelligence** — Cattell's Gc, engineered. The frozen
 weights (M1, M2, PM, adapters) are pure **fluid intelligence** (Gf): the general
@@ -212,10 +209,10 @@ the shared `.env` says otherwise).
 - **Governance (reused):** writes pass the **pre-shared candidate queue**; workers
   are read-only; a scheduled **curator** promotes durable memories into
   Letta/Graphiti and rejects spam.
-- **The custom combination (trade secret):** a private imperial module that fuses
+- **The custom combination:** a dedicated module that fuses
   Letta (operational/episodic) + Graphiti (temporal graph) into one memory fabric,
   research-informed by **MemFactory** (plug-and-play memory ops + GRPO-trained
-  controller). This is the asset to protect; private repo only.
+  controller).
 - **Cognee:** removed from the palace; revivable as a third source only if a
   concrete need appears.
 

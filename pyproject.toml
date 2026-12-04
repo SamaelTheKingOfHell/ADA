@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ada"
 version = "0.1.0"
-description = "ADA — modular cognitive architecture (frozen specialists + shared-token orchestrator). Private imperial asset."
+description = "ADA — modular cognitive architecture (frozen specialists + shared-token orchestrator)."
 requires-python = ">=3.10"
 dynamic = ["dependencies"]
 

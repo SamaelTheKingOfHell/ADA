@@ -1,6 +1,6 @@
-# ADA — private HF Space. Boots the console (UI + API) and the LAMINUS bridge,
-# pulling weights + mind snapshot from the private model repo XSamaelX/Ada.
-# CONFIDENTIAL — the Space must stay private and PAUSED unless turned on.
+# ADA — HF Space. Boots the console (UI + API) and the LAMINUS bridge,
+# pulling weights + mind snapshot from the model repo XSamaelX/Ada.
+# Keep the Space paused unless actively running.
 FROM python:3.12-slim
 
 WORKDIR /app

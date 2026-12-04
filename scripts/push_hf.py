@@ -1,9 +1,8 @@
-"""ADA — push her to the PRIVATE HuggingFace repo XSamaelX/Ada.
+"""ADA — push weights and snapshot to the HuggingFace repo XSamaelX/Ada.
 
-CONFIDENTIAL: the repo MUST be private (Imperial Trade Secret). This script
-hard-fails if it ever finds the repo public. Uploads weights + recipes +
-a memory snapshot so a Space can boot a whole ADA; code ships in the Space
-repo, not here.
+The repository is configured as private. This script asserts private visibility
+before uploading weights, recipes, and a memory snapshot; code ships in the
+Space repo.
 
     python scripts/push_hf.py
 """
@@ -43,15 +42,12 @@ FILES = {
 
 README = """---
 license: other
-license_name: imperial-trade-secret
-license_link: LICENSE
 ---
-# ADA — CONFIDENTIAL (Imperial Trade Secret)
+# ADA
 
-Private storage for ADA's frozen core and mind snapshot. Do not mirror,
-fork, or make public. M1 = merged Qwen3-4B (PT-BR SFT); PM/adapters are
-proprietary. M2 (Qwen/Qwen2.5-Math-1.5B-Instruct) and the reranker
-(nvidia/llama-nemotron-rerank-vl-1b-v2) load from their public repos.
+Storage for ADA's frozen core and mind snapshot. M1 = merged Qwen3-4B (PT-BR SFT);
+PM/adapters are custom-trained. M2 (Qwen/Qwen2.5-Math-1.5B-Instruct) and the reranker
+(nvidia/llama-nemotron-rerank-vl-1b-v2) load from their upstream repos.
 
 Runtime/code lives in the private Space of the same name.
 """

@@ -1,6 +1,5 @@
 # ADA — The Mind Plan (v1)
 
-> **CONFIDENTIAL — Imperial Trade Secret.**
 > Design document — approved direction. **Status: Phase 1 (Memory, §A–§D) IMPLEMENTED**
 > (`ada/ice/`: belief_store, episodes, embedder; 25/25 tests) · **Phase 2 (Executive, §F)
 > IMPLEMENTED** (`ada/executive/`: deliberator, symbol-grounding critic, strategies-as-data,
