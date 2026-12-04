@@ -38,7 +38,7 @@ FACTS = [
     "O Delegator imperial opera na porta 4827.",
     "O Projeto ADA foi iniciado em junho de 2026, como sucessor do projeto SMAI. "
     "O especialista de lógica da ADA é o módulo M2.",
-    "A GPU imperial de treinamento é uma RTX 5070 Ti com 16 GB de VRAM. "
+    "A GPU de treinamento da ADA é uma RTX 3060 com 12 GB de VRAM. "
     "O adaptador de tradução TM1 da ADA tem 18 milhões de parâmetros.",
 ]
 
@@ -51,7 +51,7 @@ QA = [
     ("Em que mês e ano o Projeto ADA foi iniciado?", ["junho", "June", "06/2026"]),
     ("Qual projeto foi o antecessor da ADA?", ["SMAI"]),
     ("Qual módulo é o especialista de lógica da ADA?", ["M2"]),
-    ("Qual é a GPU imperial de treinamento?", ["5070"]),
+    ("Qual é a GPU de treinamento da ADA?", ["3060"]),
     ("Quantos milhões de parâmetros tem o adaptador TM1 da ADA?", ["18"]),
 ]
 

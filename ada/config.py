@@ -61,11 +61,11 @@ class ICEConfig:
 
 @dataclass
 class RuntimeConfig:
-    """Train in Python; deploy in NVFP4 on RTX 5070 Ti (Blackwell)."""
+    """Train in Python (tested on RTX 3060 12 GB); optional NVFP4 deployment target."""
 
     device: str = "cuda"
     train_dtype: str = "bfloat16"
-    deploy_quant: str = "nvfp4"  # Blackwell-native 4-bit; "fp8" fallback per-specialist
+    deploy_quant: str = "nvfp4"  # optional 4-bit deploy format; "fp8" fallback per-specialist
     gpu_mem_fraction: float = 0.9
     max_vram_gb: float | None = 14.0
     vram_reserve_gb: float = 1.5

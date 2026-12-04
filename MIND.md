@@ -123,7 +123,7 @@ the core (the SMAI mistake, not repeated).
   certain belief. Everything heard flows into Layer 2 (autobiography: "o que eu ouvi").
 - **M3 — Eyes.** A small frozen VLM (candidate: Qwen2.5-VL-3B-class) → scene/object/
   OCR descriptions as text+structure. Same episodic write path ("o que eu vi").
-- **VRAM reality (16 GB):** M1+M2 ≈ 11 GB resident. M3/M4 are **load-on-demand**
+- **VRAM reality (12 GB):** M1+M2 ≈ 11 GB bf16 resident (or ~6 GB INT8). M3/M4 are **load-on-demand**
   (quantized, swapped in per route) — the PM's routing already decides *which*
   specialists a query needs; senses join that decision. Offloading stays reserved for
   baselines/bench, not for ADA's hot path.

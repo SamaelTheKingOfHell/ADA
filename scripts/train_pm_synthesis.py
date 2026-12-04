@@ -10,7 +10,7 @@ to soft-prompt embeddings, steer the FROZEN M1 to produce the target answer:
           -> cross-entropy on the answer tokens, backprop to synthesis + decode
 
 Frozen: M1, M2, TM1.encode path, PM encoder/router/gate. Trainable: PM.synthesis,
-TM1.out_proj. Backward runs through frozen M1 (gradient checkpointing keeps it in 16GB).
+TM1.out_proj. Backward runs through frozen M1 (gradient checkpointing keeps it inside 12 GB).
 
     python scripts/train_pm_synthesis.py --m1 models/m1-merged \
         --tm1 models/adapters/tm1.pt --pm models/pm/pm.pt \

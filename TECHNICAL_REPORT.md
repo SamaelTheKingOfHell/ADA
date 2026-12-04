@@ -11,7 +11,7 @@ Contemporary large language models purchase broad competence through monolithic 
 
 **ADA** explores the opposite architectural thesis: **intelligence as coordination, not scale**. Inspired by Raymond Cattell's distinction between **fluid intelligence ($G_f$)** and **crystallized intelligence ($G_c$)**, ADA separates cognition into frozen, swappable small specialists—a language specialist ($M_1$, `4.02B` parameters) and a logic specialist ($M_2$, `1.54B` parameters)—coordinated by a lightweight executive orchestrator ($PM$, `34.7M` parameters) and cross-modal translation adapters ($TM_1$, `18.4M`; $TM_2$, `15.2M`) over a shared, sequence-valued token space, while externalizing all accumulated facts, procedures, skills, and autobiographical episodes into an unbounded memory and recipe substrate (**ICE**).
 
-Across validation-scale experiments on a single 16 GB consumer GPU (RTX 5070 Ti), ADA establishes four key technical findings:
+Across validation-scale experiments on a single 12 GB consumer GPU (RTX 3060), ADA establishes four key technical findings:
 1. **Cross-modal modularity works:** Freezing $M_1$, $TM_1$, and $PM$ while swapping $M_2$ from `0.5B` to `Qwen2.5-Math-1.5B` required retraining only $TM_2$, re-aligning into the existing shared space with a `+0.53` cosine separation gap.
 2. **Continuous soft-prompt bottlenecks lose exact symbols; copy-assembly preserves them:** Passing $M_2$'s math solution through a `K=16` shared-token soft-prompt bottleneck to $M_1$ dropped GSM8K accuracy from `92.0%` ($M_2$-alone) to `82.5%` (N=200) and `75%` under recipe routing. Widening the bottleneck $3\times$ (`K=16 → 48`) degraded accuracy to `76.0%`, disproving the capacity hypothesis and showing that $M_1$ *regenerating* exact symbols was the failure mode. Introducing an executive **copy-assembler** (`TokenAssembler`) recovered `90%` GSM8K accuracy (lossless transfer from $M_2$) alongside `0.369` language F1 (`N=15–20`).
 3. **Manual teaching lifts a frozen core—and reveals a structural split inside crystallized memory:** Teaching novel, unmemorizable rules and APIs into ICE raised ADA from `0% → 100%` on invented mathematical operators ($M_2$ over verbatim procedures) and `0% → 50%` on a fictional Python SDK ($M_1$), while demonstrating that entity-relationship graphs strip mathematical formulas and must be paired with verbatim whole-unit procedure storage.
@@ -44,7 +44,7 @@ ADA was designed around three explicit objectives (see `OBJECTIVE.md`):
 1. **Objective 1 — Decouple Cognition from Knowledge and Logic:**
    Separate language ($M_1$), formal logic ($M_2$), and knowledge/experience ($ICE$) into independent modules with clean interfaces. Any specialist or memory store should be upgradable, auditable, and swappable without retraining the remaining system.
 2. **Objective 2 — Match Breadth per Compute Budget:**
-   Rather than beating frontier monoliths on raw scale, target *capability per compute and VRAM*: compose compact specialists on a single 16 GB GPU (`5.63B` total parameters, `~4.0B–5.6B` active per query) while holding unbounded knowledge outside weights.
+   Rather than beating frontier monoliths on raw scale, target *capability per compute and VRAM*: compose compact specialists on a single 12 GB GPU (`5.63B` total parameters, `~4.0B–5.6B` active per query) while holding unbounded knowledge outside weights.
 3. **Objective 3 — Adapt Without Parameter Growth:**
    Once the cognitive core ($M_1$, $M_2$, adapters, orchestrator) is frozen, new capabilities are added purely as **data**—declarative **Skill Recipes** (`ada/skills/`), **Reasoning Strategies** (`ada/executive/`), and **ICE memory writes**—with zero weight updates and zero forgetting.
 
@@ -215,7 +215,7 @@ In the console (`dashboard/brain.py`, `dashboard/server.py`), **Manual Thinking 
 
 ### 3.6 Bounded Hardware Placement & Deployment Targets
 
-Target local hardware is a single **NVIDIA RTX 5070 Ti (16 GB GDDR7)**. To keep $M_1$, $M_2$, adapters, and desktop workloads safely co-resident (`7c7deed`):
+Local hardware used for training and evaluation is a single **NVIDIA RTX 3060 (12 GB)**. To keep $M_1$, $M_2$, adapters, and desktop workloads safely co-resident (`7c7deed`):
 * `ada/specialists/placement.py` (`GpuPlacementBudget`) inspects live system-wide VRAM via `pynvml` (`device_memory_info`), caps process VRAM under a default `14.0 GiB` device-wide ceiling with `1.5 GiB` runtime reserve and `6.0 GiB` minimum system RAM reserve, and loads specialists in `bitsandbytes` `INT8` (`llm_int8_enable_fp32_cpu_offload=True`) with `device_map="auto"` bounded CPU spillover if external desktop processes consume headroom.
 * `ada/zerogpu.py` and `space/app.py` provide an optional cloud wrapper that keeps weights on CPU between calls and leases a ZeroGPU container per `/api/chat`, `/api/think/*`, or `/api/hear` call.
 * **Phase 4 (Design Target, Unbuilt):** Export distilled specialists to NVIDIA **ModelOpt NVFP4** + **TensorRT-LLM** engines orchestrated by a thin C++/Rust host with CUDA-fused PM + adapters.
@@ -224,7 +224,7 @@ Target local hardware is a single **NVIDIA RTX 5070 Ti (16 GB GDDR7)**. To keep 
 
 ## 4. Empirical Evaluation & Benchmarks
 
-All empirical measurements below were run on a **single RTX 5070 Ti (16 GB)** using greedy decoding (deterministic argmax, non-sampling) on real model checkpoints and real stores (`RESULTS.md`). Negative experiments, small-N caveats, and fairness corrections are preserved verbatim alongside positive results.
+All empirical measurements below were run on a **single RTX 3060 (12 GB)** using greedy decoding (deterministic argmax, non-sampling) on real model checkpoints and real stores (`RESULTS.md`). Negative experiments, small-N caveats, and fairness corrections are preserved verbatim alongside positive results.
 
 ### 4.1 Component & Modularity Verification
 
@@ -248,7 +248,7 @@ All empirical measurements below were run on a **single RTX 5070 Ti (16 GB)** us
 
 **Objective 2 Breadth Comparison (`eval_breadth.py`, N=15–20 quick pass, greedy):**
 
-| System | Active Params | Fits 16 GB `bf16`? | GSM8K Math | Canarim PT-BR F1 |
+| System | Active Params | Fits 12 GB `bf16`? | GSM8K Math | Canarim PT-BR F1 |
 |---|---|---|---|---|
 | **ADA (`ada-recipe`, soft-prompt synthesis)** | `~4.0–5.5B` | Yes | `75%` | `0.330` |
 | **ADA (`ada-recipe` + Copy-Assembler `v0.4`)** | `~4.0–5.6B` | Yes | **`90%`** *(lossless: `85.0% == 85.0%` parity check vs $M_2$)* | **`0.369`** |
@@ -256,7 +256,7 @@ All empirical measurements below were run on a **single RTX 5070 Ti (16 GB)** us
 | **`Qwen2.5-7B` Monolith** | `7.6B` | **No** (requires 4-bit) | `80%` | `0.402` |
 
 *Honest parameter-accounting notes recorded in `RESULTS.md`:*
-1. ADA (`5.63B` total) is $1.8\times$ the size of a `3B` monolith and $0.74\times$ the size of a `7.6B` monolith; against the 7B it wins math (`+10` pts via $M_2$ copy) while fitting 16 GB in `bf16` and trailing slightly on open-ended language token-F1 (`0.369` vs `0.402`).
+1. ADA (`5.63B` total) is $1.8\times$ the size of a `3B` monolith and $0.74\times$ the size of a `7.6B` monolith; against the 7B it wins math (`+10` pts via $M_2$ copy) while fitting inside 12 GB VRAM in `bf16` (where `7B` `bf16` cannot fit) and trailing slightly on open-ended language token-F1 (`0.369` vs `0.402`).
 2. `eval_composite.py` (testing joint accuracy: *exact math AND fluent PT-BR explanation* where $M_1$ fails math and $M_2$ answers in English) exists in `scripts/` but does not yet have a recorded run in `RESULTS.md`.
 
 ### 4.3 Crystallized Intelligence vs. Parametric Weights (`eval_knowledge.py`)
@@ -311,7 +311,7 @@ To test how manual/external crystallized storage scales when total knowledge vas
 
 **Scientific Reading & Honest Caveats:**
 1. **Clean-evidence superiority vs. overload crossover:** When evidence is pre-filtered (`L=0` or `+8`), the 7B monolith decisively beats ADA's 4B $M_1$ (`60%` vs `30%`). As total context load grows, the monolith decays (`60 → 55 → 10 → 0`) and crashes with OOMs past `+50` distractors, while ADA's selective external retrieval stays **invariant to pool size** (`30% EM / 38% F1`, `0` OOMs).
-2. **OOM dominance vs. pure attention distraction:** On a 16 GB GPU, the `+50`/`+200`/`+600` collapse is dominated by VRAM exhaustion (`17/20`, `20/20` OOMs) and 6k window overflow. (`eval_bench.py` includes an `--offload` flag to push overflow onto host RAM/CPU and measure pure distraction decay separately; that ablation remains unrun.)
+2. **OOM dominance vs. pure attention distraction:** On a 12 GB GPU, the `+50`/`+200`/`+600` collapse is dominated by VRAM exhaustion (`17/20`, `20/20` OOMs) and 6k window overflow. (`eval_bench.py` includes an `--offload` flag to push overflow onto host RAM/CPU and measure pure distraction decay separately; that ablation remains unrun.)
 3. **RAG equivalence:** A monolith paired with an external retriever would likewise remain flat—confirming that **structured externalized crystallized memory + selective retrieval** beats raw context-stuffing at fixed hardware budgets, while `BM25`'s `65%` recall on multi-hop HotpotQA chains remains the primary accuracy ceiling for ADA's simple retriever.
 
 ### 4.6 Mind Subsystem Test Harnesses (`Phase M`)

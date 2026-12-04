@@ -72,11 +72,10 @@ runtime. No hand-rolled inference engine; no training in C++.
   where it's small and hot; borrowed engines where it's big and solved.
 - Swappability survives: swap a compiled engine + its adapter; PM untouched.
 
-### RTX 5070 Ti deployment profile (confirmed target)
+### Hardware deployment profile (tested on RTX 3060 12 GB; optional NVFP4 target)
 
-- **HW:** Blackwell GB203, **16 GB GDDR7**, 896 GB/s, 5th-gen Tensor Cores with
-  native **FP4**.
-- **Quantization = NVFP4** (default deploy format) — native 4-bit halves VRAM vs
+- **Tested / Training HW:** NVIDIA **RTX 3060 (12 GB)**.
+- **Optional Compiled Quantization = NVFP4** — native 4-bit halves VRAM vs
   FP8 and ~doubles tensor throughput. FP8 fallback per-specialist only if the eval
   regresses.
 - **One toolchain for distill + quantize + compile:** NVIDIA **ModelOpt**
@@ -84,8 +83,8 @@ runtime. No hand-rolled inference engine; no training in C++.
   engine. This is the "distill for faster results" pipeline.
 - **Teacher:** **Nemotron Nano 2** (9B hybrid Mamba-Transformer, Minitron-distilled
   from 12B) — strong reasoning teacher for **M2**.
-- **Specialist sizing (both co-resident in 16 GB):** distill to the **~4B class**,
-  NVFP4 (~2–2.5 GB weights each) → M1+M2 ≈ ~5 GB weights, leaving ~9 GB for KV
+- **Specialist sizing (both co-resident in 12 GB):** distill to the **~4B class**,
+  4-bit (`~2–2.5 GB` weights each) → M1+M2 ≈ `~5 GB` weights, leaving `~6–7 GB` for KV
   cache, adapters, activations, desktop. Bump **M1 to ≤8B** only if PT-BR generation
   quality demands it (asymmetric: heavier language, lighter logic).
 - **PT-BR risk:** M1's base must be Portuguese-capable (Nemotron's PT-BR is weak) —
@@ -93,10 +92,10 @@ runtime. No hand-rolled inference engine; no training in C++.
   largely language-agnostic.
 - **ICE off-GPU:** Letta/Graphiti entity-extraction LLM → Empire API
   (`order-api-llms`/Nemotron); Graphiti graph DB (Neo4j/FalkorDB) is CPU/RAM. The
-  16 GB stays dedicated to M1/M2/PM.
+  12 GB stays dedicated to M1/M2/PM.
 - **GRPO fits:** only the tiny **PM** is the trainable policy; frozen specialists run
   quantized for rollouts. Reward = decoded-answer correctness − unnecessary-recall
-  penalty. Feasible on one 16 GB card.
+  penalty. Feasible on one 12 GB card.
 
 ---
 
@@ -263,7 +262,7 @@ Each gate validated on decoded output before the next stage.
 **Resolved:**
 - Memory fabric = **Letta + Graphiti** (Cognee stays removed).
 - Runtime = **hybrid** (Python train → TensorRT-LLM on RTX; C++/Rust host).
-- Target HW = **RTX 5070 Ti**, deploy in **NVFP4**.
+- Validation/training HW = **RTX 3060 (12 GB)**; optional compiled deploy quant = **NVFP4**.
 - Specialists = **distilled** (Minitron / ModelOpt), teacher **Nemotron Nano 2**.
 - Memory controller trained with **GRPO**.
 

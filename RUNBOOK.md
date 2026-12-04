@@ -1,7 +1,7 @@
 # ADA — Runbook
 
 Exact sequence to build ADA from the current scaffold. Training steps are **long GPU
-jobs** run on the RTX 5070 Ti; each is launched manually. Paths assume the SMAI corpus
+jobs** run on the RTX 3060 (12 GB); each is launched manually. Paths assume the SMAI corpus
 at `D:\The Order's Operations\Projects\ai\SMAI`.
 
 ## 0. Setup

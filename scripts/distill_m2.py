@@ -61,9 +61,9 @@ def main() -> None:
                     default=[str(SMAI_CORPUS / "M2" / "**" / "*.jsonl")])
     ap.add_argument("--output", default="models/m2-logic")
     ap.add_argument("--teacher-4bit", action="store_true",
-                    help="load teacher in 4-bit (bitsandbytes) to fit big teachers in 16GB")
+                    help="load teacher in 4-bit (bitsandbytes) to fit big teachers in 12 GB")
     ap.add_argument("--student-lora", action="store_true",
-                    help="train student with LoRA (fits larger students in 16GB)")
+                    help="train student with LoRA (fits larger students in 12 GB)")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=4)

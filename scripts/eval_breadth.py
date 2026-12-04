@@ -2,7 +2,7 @@
 
 Does ADA (small, modular, *routed* specialists) match a single monolith's breadth
 across MATH + LANGUAGE — at lower active compute per query? Run one system per
-invocation (they don't co-fit in 16GB), then compare the printed numbers.
+invocation (they don't co-fit in 12 GB), then compare the printed numbers.
 
   python scripts/eval_breadth.py --mode ada --weights models/pm-int --n 40
   python scripts/eval_breadth.py --mode monolith --model Qwen/Qwen2.5-7B-Instruct --n 40

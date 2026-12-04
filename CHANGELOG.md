@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Correct Hardware Attribution Across Docs, Scripts, and Space UI (`RTX 3060 12 GB`)
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Changes:** Corrected local training/evaluation GPU attribution across repository documentation (`README.md`, `RESULTS.md`, `TECHNICAL_REPORT.md`, `ARCHITECTURE.md`, `MIND.md`, `RUNBOOK.md`, `scripts/INDEX.md`), code/scripts (`ada/config.py`, `ada/ice/passage_store.py`, `scripts/eval_breadth.py`, `scripts/eval_knowledge.py`, `scripts/finetune_m1.py`, `scripts/distill_m2.py`, `scripts/train_pm_grpo.py`, `scripts/train_pm_synthesis.py`), and `space/app.py` from `RTX 5070 Ti (16 GB)` to `RTX 3060 (12 GB)` matching actual measured hardware.
+- **Verification:** `scripts/test_space.py --local-check --with-ui-smoke`, `pytest -v`, and `node scripts/check-no-mock.cjs`.
+
 ## 2026-12-04 — Pin `fastapi>=0.115.2,<0.140` in `space/requirements.txt` & Surface Remote Container Errors
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.

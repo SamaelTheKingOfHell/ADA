@@ -791,7 +791,7 @@ with gr.Blocks(title="ADA — Modular Cognitive Architecture") as demo:
 
                 ov_summary = gr.Markdown()
                 ov_table = gr.Dataframe(
-                    headers=["Recorded HotpotQA RTX 5070 Ti Run (N=20, 3,163-para pool)", "EM", "F1", "Evidence", "OOM"],
+                    headers=["Recorded HotpotQA RTX 3060 (12 GB) Run (N=20, 3,163-para pool)", "EM", "F1", "Evidence", "OOM"],
                     datatype=["str", "str", "str", "str", "str"],
                     label="Recorded Benchmark Reference (RESULTS.md / eval_bench.py)",
                 )

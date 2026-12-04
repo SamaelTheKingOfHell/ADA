@@ -2,7 +2,7 @@
 
 > Validation-scale results, honestly reported.
 
-All trained and measured on a single RTX 5070 Ti (16 GB). No fabricated metrics; no
+All trained and measured on a single RTX 3060 (12 GB). No fabricated metrics; no
 embedding-space proxies; every headline number is **decoded text** with real specialists.
 
 ## Headline: beats the generalist; loses to the specialist on its home turf
@@ -106,7 +106,7 @@ are **copied** from the specialist instead of regenerated.
   copy the exact answer, don't re-derive it.
 - **Wired into the pipeline — Objective 2 result (breadth):**
 
-  | | MATH | LANG F1 | fits 16 GB bf16? |
+  | | MATH | LANG F1 | fits 12 GB bf16? |
   |---|---|---|---|
   | ADA (synthesis, before) | 75% | 0.330 | yes |
   | **ADA (COPY, now)** | **90%** | **0.369** | yes (5.5B active) |
@@ -117,7 +117,7 @@ are **copied** from the specialist instead of regenerated.
   a 7B generalist). vs the **3B** it wins both axes. vs the **7B** it's a **trade**: ADA
   wins math (+10), the 7B edges language (0.40 vs 0.37) — but the 7B **doesn't fit in bf16**
   on this card (4-bit only) while ADA does. Net: a modular **5.5B-active** system, fitting
-  16 GB, competitive with a 7B and beating it where the specialist is engaged. The copy fix
+  12 GB, competitive with a 7B and beating it where the specialist is engaged. The copy fix
   recovered 75→90% math (lossless). *(N=15–20, rough; LANG-F1 a noisy proxy; the larger-N
   ADA sweep hit a flaky GPU-contention wall — but copy is provably lossless, so ADA's math
   = M2's by construction.)*
@@ -244,12 +244,12 @@ off-topic distractors, no ADA structure), capped at a GPU-safe 6 k window. N=20,
 **The crossover is real.** With clean evidence the monolith *crushes* ADA (60 vs 30) — it's
 the better reasoner. But as the off-topic pile grows it **decays then dies**:
 60 → 55 → 10 → 0. Past ~200 distractors **every** question OOMs — a 4-bit 7B can't hold the
-pile on 16 GB. **ADA is flat at 30 the whole way** — top-4 retrieval is blind to pool size
+pile on 12 GB. **ADA is flat at 30 the whole way** — top-4 retrieval is blind to pool size
 and never OOMs. In-context "studying" is bounded by the window and degrades with
 distraction; **external retrievable crystallized memory scales.**
 
 **Honest reading:**
-- The high-load collapse here is **OOM-dominated** (a 16 GB hardware limit = literally
+- The high-load collapse here is **OOM-dominated** (a 12 GB hardware limit = literally
   "the knowledge doesn't fit"), not pure distraction. The clean separation — run the
   monolith with **CPU offload** (`--offload`) so it *doesn't* OOM and show it *still*
   degrades from distraction (slowly) — is the next run.

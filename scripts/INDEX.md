@@ -1,6 +1,6 @@
 # Folder Index: scripts
 
-Phase 1+ training/prep scripts. Long GPU jobs are launched manually on the RTX 5070 Ti.
+Phase 1+ training/prep scripts. Long GPU jobs are launched manually on the RTX 3060 (12 GB).
 Run order: `fetch_data` → `finetune_m1` + `distill_m2` → `train_adapters` → `train_pm_routing` → `train_pm_grpo` → `run_eval`.
 
 | File | Phase | Description |

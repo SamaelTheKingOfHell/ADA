@@ -1,7 +1,7 @@
 """ADA — ICE verbatim passage store (crystallized PROCEDURES, not facts).
 
 Graphiti crystallizes **facts** as entity-relationship triples — great for "the GPU
-is an RTX 5070 Ti", useless for a **procedure**: the rule "A STAR B = (A*B)+A"
+is an RTX 3060", useless for a **procedure**: the rule "A STAR B = (A*B)+A"
 extracts to "imperial-math has-operator STAR" and the formula is lost. Procedures,
 formulas, skills and recipes must be retrieved **verbatim**.
 

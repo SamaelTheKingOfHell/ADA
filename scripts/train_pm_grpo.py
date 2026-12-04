@@ -14,7 +14,7 @@ not optimized here.
         --dataset "D:/.../SMAI/corpus/benchmark/canarim_benchmark_1k.jsonl"
 
 HEAVY: G generations per query. Requires trained M1/M2/adapters + a routing-warm PM.
-Run on the RTX 5070 Ti.
+Run on the RTX 3060 (12 GB).
 """
 
 from __future__ import annotations

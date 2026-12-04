@@ -1,6 +1,6 @@
 """ADA Phase 1 — M1 PT-BR fine-tune (Qwen3-4B SFT on the SMAI corpus).
 
-LoRA keeps a 4B SFT inside the RTX 5070 Ti's 16 GB. The resulting adapter is merged
+LoRA keeps a 4B SFT inside the RTX 3060's 12 GB. The resulting adapter is merged
 and later quantized to NVFP4 (scripts/quantize_export.py, Phase 4). Prompt tokens are
 masked in the loss — we train only the response.
 
