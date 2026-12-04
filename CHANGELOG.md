@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 — Pin `fastapi>=0.115.2,<0.140` in `space/requirements.txt` & Surface Remote Container Errors
+
+- **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.
+- **Root Cause Observed on `XSamaelX/Ada` (`RUNTIME_ERROR`):** ZeroGPU loaded `11.4G` cleanly (`bfloat16`), then Gradio `6.33.0` crashed on `http://localhost:7860/gradio_api/startup-events` because HF's image resolved `fastapi>=0.140` (`0.165.1`) against an incompatible `opentelemetry._logs.get_logger(...)` signature (`TypeError: get_logger() takes 1 positional argument`).
+- **Changes:**
+  - `space/requirements.txt`: Added `fastapi>=0.115.2,<0.140` (compatible with `gradio==6.33.0`, avoids `_native_telemetry` `TypeError`).
+  - `scripts/test_space.py`: Updated `run_live_space` to surface `runtime.raw["errorMessage"]` tails when `stage != "RUNNING"` or `Client(...)` fails; replaced `subprocess.PIPE` in `run_local_ui_smoke` with a temporary log file, Windows process-tree cleanup (`_stop_process_tree`), and a `90s` default startup timeout to prevent pipe deadlocks during first `fastembed` initialization.
+- **Verification:** `uv run --with-requirements space/requirements.txt --with "gradio==6.33.0" --with spaces --with gradio_client --with pyyaml --with pytest` passed (`[OK] Local Gradio UI smoke test passed` across all 10 routes + `16 passed in 21.09s`), `node scripts/check-no-mock.cjs` returned `0` findings.
+
 ## 2026-12-04 — Atomic Hub Commit, Visibility/Hardware Sync, and Unpause in `scripts/push_hf_space.py`
 
 - **Model:** Google Antigravity client — Gemini 4 Hydrogen (XHigh effort; exact model ID unavailable). Self-reviewed; no delegated agent.

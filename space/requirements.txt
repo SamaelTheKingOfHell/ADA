@@ -6,3 +6,4 @@ safetensors
 numpy>=1.26
 httpx>=0.27
 fastembed
+fastapi>=0.115.2,<0.140  # avoids fastapi>=0.140 _native_telemetry get_logger TypeError with Gradio 6.33.0

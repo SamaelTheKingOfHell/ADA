@@ -25,6 +25,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -236,6 +237,30 @@ def _exercise_client(client, run_gpu: bool) -> None:
         print("  [OK] /ask and /deliberate respect ADA_SPACE_NO_MODELS=1 honestly")
 
 
+def _read_log(log_file) -> str:
+    log_file.flush()
+    log_file.seek(0)
+    return log_file.read().decode("utf-8", errors="replace")
+
+
+def _stop_process_tree(proc: subprocess.Popen) -> None:
+    if proc.poll() is not None:
+        return
+    if sys.platform == "win32":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    else:
+        proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
+
+
 def run_local_ui_smoke(timeout_s: int) -> None:
     from gradio_client import Client
     import httpx
@@ -247,43 +272,43 @@ def run_local_ui_smoke(timeout_s: int) -> None:
         "ADA_SPACE_NO_MODELS": "1",
         "GRADIO_SERVER_NAME": "127.0.0.1",
         "GRADIO_SERVER_PORT": str(port),
+        "PYTHONUNBUFFERED": "1",
     }
-    proc = subprocess.Popen(
-        [sys.executable, str(SPACE_DIR / "app.py")],
-        cwd=str(SPACE_DIR),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    try:
-        deadline = time.time() + timeout_s
-        ready = False
-        while time.time() < deadline:
-            if proc.poll() is not None:
-                out = proc.stdout.read() if proc.stdout else ""
-                raise RuntimeError(f"Local Space exited early ({proc.returncode}):\n{out}")
-            try:
-                r = httpx.get(url, timeout=2.0)
-                if r.status_code == 200:
-                    ready = True
-                    break
-            except Exception:
-                time.sleep(0.5)
-        if not ready:
-            out = proc.stdout.read() if proc.stdout else ""
-            raise RuntimeError(f"Local Space did not listen on {url} within {timeout_s}s:\n{out}")
-
-        print(f"[OK] Local Space listening at {url}")
-        client = Client(url, httpx_kwargs={"timeout": 60})
-        _exercise_client(client, run_gpu=False)
-        print("[OK] Local Gradio UI smoke test passed")
-    finally:
-        proc.terminate()
+    with tempfile.TemporaryFile(mode="w+b") as log_file:
+        proc = subprocess.Popen(
+            [sys.executable, str(SPACE_DIR / "app.py")],
+            cwd=str(SPACE_DIR),
+            env=env,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+        )
         try:
-            proc.wait(timeout=5)
-        except Exception:
-            proc.kill()
+            deadline = time.time() + timeout_s
+            ready = False
+            while time.time() < deadline:
+                if proc.poll() is not None:
+                    raise RuntimeError(
+                        f"Local Space exited early ({proc.returncode}):\n{_read_log(log_file)}"
+                    )
+                try:
+                    r = httpx.get(url, timeout=2.0)
+                    if r.status_code == 200:
+                        ready = True
+                        break
+                except Exception:
+                    time.sleep(0.5)
+            if not ready:
+                _stop_process_tree(proc)
+                raise RuntimeError(
+                    f"Local Space did not listen on {url} within {timeout_s}s:\n{_read_log(log_file)}"
+                )
+
+            print(f"[OK] Local Space listening at {url}", flush=True)
+            client = Client(url, httpx_kwargs={"timeout": 60})
+            _exercise_client(client, run_gpu=False)
+            print("[OK] Local Gradio UI smoke test passed", flush=True)
+        finally:
+            _stop_process_tree(proc)
 
 
 def run_live_space(space_id: str, skip_gpu: bool) -> None:
@@ -297,13 +322,26 @@ def run_live_space(space_id: str, skip_gpu: bool) -> None:
     hardware = getattr(runtime, "hardware", None)
     print(f"Space {space_id}: stage={stage} hardware={hardware}")
     if stage != "RUNNING":
+        raw = getattr(runtime, "raw", None) or {}
+        err_msg = str(raw.get("errorMessage") or "").strip()
+        tail = "\n".join(err_msg.splitlines()[-25:]) if err_msg else ""
+        details = f"\nContainer error tail:\n{tail}" if tail else ""
         raise SystemExit(
             f"Space {space_id} is not RUNNING (stage={stage}). "
-            f"Check logs: hf spaces logs {space_id} --follow"
+            f"Check logs: hf spaces logs {space_id} --follow{details}"
         )
 
     tok = os.environ.get("HF_TOKEN")
-    client = Client(space_id, token=tok, httpx_kwargs={"timeout": 300})
+    try:
+        client = Client(space_id, token=tok, httpx_kwargs={"timeout": 300})
+    except Exception as exc:
+        rt_now = api.get_space_runtime(space_id)
+        err_msg = str((getattr(rt_now, "raw", None) or {}).get("errorMessage") or "").strip()
+        tail = "\n".join(err_msg.splitlines()[-25:]) if err_msg else ""
+        raise SystemExit(
+            f"Failed connecting Gradio Client to {space_id} (stage now={rt_now.stage}): {exc}"
+            + (f"\nContainer error tail:\n{tail}" if tail else "")
+        ) from exc
     _exercise_client(client, run_gpu=not skip_gpu)
     print(f"[OK] Live Space verification passed for {space_id}")
 
@@ -314,7 +352,7 @@ def main() -> None:
                     help="Run static Space checks locally")
     ap.add_argument("--with-ui-smoke", action="store_true",
                     help="Launch space/app.py locally with ADA_SPACE_NO_MODELS=1 and test Gradio API")
-    ap.add_argument("--timeout", type=int, default=45,
+    ap.add_argument("--timeout", type=int, default=90,
                     help="Local UI startup timeout in seconds")
     ap.add_argument("--space", default=None,
                     help="Live Hugging Face Space id to test (e.g. XSamaelX/Ada)")
